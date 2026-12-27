@@ -18,6 +18,7 @@ import {
 } from '../src/utils/catalog.ts'
 import { clampVolume, synthesize } from '../src/services/audio.ts'
 import { createMockWhisperRepository } from '../src/services/whisper.ts'
+import { isChatGmailAddress, isValidChatUsername } from '../src/utils/chat.ts'
 
 const manifest = JSON.parse(readFileSync('scripts/media-manifest.json', 'utf8'))
 
@@ -190,6 +191,18 @@ test('Social links match verified profile and no phone number leaks in source co
   )
   assert.equal(profileConfig.email, 'ramadhanfahri329@gmail.com')
   assert(!JSON.stringify(profileConfig).includes('877 7665 0252'))
+})
+
+test('Chat registration validates exact Gmail domains and reserved usernames', () => {
+  assert.equal(isChatGmailAddress('Person@gmail.com'), true)
+  assert.equal(isChatGmailAddress('person@sub.gmail.com'), false)
+  assert.equal(isChatGmailAddress('person@gmail.com.evil'), false)
+  assert.equal(isChatGmailAddress('person@notgmail.com'), false)
+  assert.equal(isChatGmailAddress('person@fake@gmail.com'), false)
+  assert.equal(isValidChatUsername('visitor_12'), true)
+  assert.equal(isValidChatUsername('ab'), false)
+  assert.equal(isValidChatUsername('fahri'), false)
+  assert.equal(isValidChatUsername('bad-name'), false)
 })
 
 test('All 9 synthesized UI sounds are short, unclipped, distinct, and volume clamps safely', () => {

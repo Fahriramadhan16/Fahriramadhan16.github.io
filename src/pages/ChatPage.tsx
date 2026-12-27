@@ -3,6 +3,7 @@ import { createClient, type SupabaseClient, type User } from '@supabase/supabase
 import { ArrowLeft, LogOut, Send, Settings } from 'lucide-react'
 import { profileConfig } from '../config/site'
 import { Modal } from '../components/MediaViewer'
+import { isChatGmailAddress, isValidChatUsername } from '../utils/chat'
 
 type ChatMessage = {
   id: string
@@ -59,6 +60,7 @@ export function ChatPage() {
   const [search, setSearch] = useState('')
   const [resendSeconds, setResendSeconds] = useState(0)
   const threadRef = useRef<HTMLDivElement>(null)
+  const messageLoadRef = useRef(0)
 
   useEffect(() => {
     if (resendSeconds <= 0) return
@@ -91,9 +93,13 @@ export function ChatPage() {
       if (!active) return
       setUser(session?.user ?? null)
       if (!session?.user) {
+        messageLoadRef.current += 1
         setRole(null)
         setMessages([])
         setConversationId('')
+        setInbox([])
+        setSelectedInbox(null)
+        setDraft('')
         setAuthOpen(true)
       }
     })
@@ -157,14 +163,18 @@ export function ChatPage() {
       }
       setProfileDisplayName(metadataUsername || '')
       setProfileOpen(true)
+    } else {
+      const profile = data as { username?: string; display_name?: string }
+      if (profile.username) setUsername(profile.username)
+      if (profile.display_name) setProfileDisplayName(profile.display_name)
     }
   }
 
   async function saveProfile() {
     if (!client) return
     setError('')
-    const chosenUsername = username.trim() || profileDisplayName.trim().replace(/[^A-Za-z0-9_]/g, '_').slice(0, 24)
-    if (!chosenUsername) {
+    const chosenUsername = username.trim()
+    if (!isValidChatUsername(chosenUsername)) {
       setError('Masukkan username 3–24 karakter.')
       return
     }
@@ -184,6 +194,9 @@ export function ChatPage() {
   }
 
   async function selectInbox(row: InboxRow) {
+    messageLoadRef.current += 1
+    setMessages([])
+    setDraft('')
     setSelectedInbox(row)
     setConversationId(row.conversation_id)
     setMobileThreadOpen(true)
@@ -204,17 +217,35 @@ export function ChatPage() {
 
   async function loadMessages(id: string) {
     if (!client) return
+    const requestId = ++messageLoadRef.current
     const { data, error: queryError } = await client
       .from('chat_messages')
       .select('id,conversation_id,body,sender_id,created_at,client_message_id')
       .eq('conversation_id', id)
       .order('created_at', { ascending: true })
       .limit(30)
+    if (requestId !== messageLoadRef.current) return
     if (queryError) setError(queryError.message)
     else {
       const loaded = (data ?? []) as ChatMessage[]
-      setMessages(loaded)
-      if (loaded.length > 0) {
+      setMessages((current) => {
+        const merged = [...loaded]
+        for (const message of current) {
+          if (
+            message.conversation_id === id &&
+            !merged.some(
+              (item) =>
+                item.id === message.id ||
+                (item.sender_id === message.sender_id &&
+                  item.client_message_id === message.client_message_id),
+            )
+          ) {
+            merged.push(message)
+          }
+        }
+        return merged.sort((a, b) => a.created_at.localeCompare(b.created_at))
+      })
+      if (loaded.length > 0 && document.visibilityState === 'visible') {
         await client.rpc('chat_mark_read', {
           p_conversation_id: id,
           p_message_id: loaded[loaded.length - 1].id,
@@ -239,20 +270,41 @@ export function ChatPage() {
         },
         (payload) => {
           const incoming = payload.new as ChatMessage
-          setMessages((current) => {
-            if (current.some((message) => message.id === incoming.id)) return current
-            return [...current, incoming].sort((a, b) =>
-              a.created_at.localeCompare(b.created_at),
-            )
-          })
-          void client.rpc('chat_mark_read', {
-            p_conversation_id: incoming.conversation_id,
-            p_message_id: incoming.id,
-          })
+          const isActiveRoom = Boolean(conversationId) && incoming.conversation_id === conversationId
+          if (isActiveRoom) {
+            setMessages((current) => {
+              const existingIndex = current.findIndex(
+                (message) =>
+                  message.id === incoming.id ||
+                  (message.sender_id === incoming.sender_id &&
+                    message.client_message_id === incoming.client_message_id),
+              )
+              if (existingIndex < 0) return [...current, incoming].sort((a, b) =>
+                a.created_at.localeCompare(b.created_at),
+              )
+              const merged = [...current]
+              merged[existingIndex] = incoming
+              return merged
+            })
+            if (document.visibilityState === 'visible') {
+              void client.rpc('chat_mark_read', {
+                p_conversation_id: incoming.conversation_id,
+                p_message_id: incoming.id,
+              })
+            }
+          }
           if (role === 'admin') void loadInbox()
         },
       )
-      .subscribe()
+      .subscribe((status) => {
+        if (status !== 'SUBSCRIBED') return
+        if (role === 'admin') {
+          void loadInbox()
+          if (conversationId) void loadMessages(conversationId)
+        } else if (conversationId) {
+          void loadMessages(conversationId)
+        }
+      })
     return () => {
       void client.removeChannel(channel)
     }
@@ -278,11 +330,11 @@ export function ChatPage() {
     if (!client) return
     setError('')
     const normalizedEmail = email.trim().toLowerCase()
-    if (!normalizedEmail.endsWith('@gmail.com')) {
+    if (!isChatGmailAddress(normalizedEmail)) {
       setError('Gunakan alamat Gmail dengan domain tepat gmail.com.')
       return
     }
-    if (!/^[A-Za-z0-9_]{3,24}$/.test(username.trim())) {
+    if (!isValidChatUsername(username)) {
       setError('Username harus 3–24 karakter: huruf, angka, atau garis bawah.')
       return
     }
@@ -305,6 +357,9 @@ export function ChatPage() {
       setError('Pendaftaran tidak dapat diselesaikan.')
       return
     }
+    setPassword('')
+    setConfirmPassword('')
+    setResendSeconds(60)
     setAuthMode('verify')
   }
 
@@ -357,7 +412,7 @@ export function ChatPage() {
       },
     ])
     const { data, error: sendError } = await client.rpc('chat_send_message', {
-      p_conversation_id: conversationId,
+      p_conversation_id: conversationId || null,
       p_client_message_id: clientMessageId,
       p_body: body,
     })
@@ -375,9 +430,13 @@ export function ChatPage() {
   }
 
   async function logout() {
+    messageLoadRef.current += 1
     setMessages([])
     setConversationId('')
     setRole(null)
+    setInbox([])
+    setSelectedInbox(null)
+    setDraft('')
     if (client) await client.auth.signOut()
   }
 
