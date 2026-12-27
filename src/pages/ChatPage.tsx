@@ -1,3 +1,4 @@
+import { chatAuthMessage } from '../utils/chatAuthMessage'
 import { useEffect, useRef, useState } from 'react'
 import { createClient, type SupabaseClient, type User } from '@supabase/supabase-js'
 import { ArrowLeft, LogOut, Send, Settings } from 'lucide-react'
@@ -310,17 +311,51 @@ export function ChatPage() {
     }
   }, [client, user, role, conversationId])
 
+  const authBusy = useRef(false)
+  const [submitting, setSubmitting] = useState(false)
+
+  async function runAuth(action: 'signin' | 'signup' | 'verify' | 'resend') {
+    if (authBusy.current) return
+    authBusy.current = true
+    setSubmitting(true)
+    setShowPassword(false)
+    setError('')
+    setNotice('')
+    try {
+      await ({ signin: signIn, signup: signUp, verify: verifyOtp, resend: resendOtp })[action]()
+    } catch (failure) {
+      setError(chatAuthMessage(action, failure))
+    } finally {
+      authBusy.current = false
+      setSubmitting(false)
+    }
+  }
+
+  function switchAuth(mode: 'signin' | 'signup') {
+    setShowPassword(false)
+    setPassword('')
+    setConfirmPassword('')
+    setNotice('')
+    setOtp('')
+    setError('')
+    setAuthMode(mode)
+  }
+
   async function signIn() {
     if (!client) return
     setError('')
-    setLoading(true)
     const { data, error: signError } = await client.auth.signInWithPassword({
       email: email.trim().toLowerCase(),
       password,
     })
-    setLoading(false)
     if (signError) {
-      setError('Email atau password tidak valid.')
+      if (signError.code === 'email_not_confirmed') {
+        setPassword('')
+        setConfirmPassword('')
+        setOtp('')
+        setAuthMode('verify')
+      }
+      setError(chatAuthMessage('signin', signError))
       return
     }
     if (data.user) await loadAccount(data.user)
@@ -346,15 +381,13 @@ export function ChatPage() {
       setError('Konfirmasi password tidak sama.')
       return
     }
-    setLoading(true)
     const { error: signError } = await client.auth.signUp({
       email: normalizedEmail,
       password,
       options: { data: { chat_username: username.trim() } },
     })
-    setLoading(false)
     if (signError) {
-      setError('Pendaftaran tidak dapat diselesaikan.')
+      setError(chatAuthMessage('signup', signError))
       return
     }
     setPassword('')
@@ -373,7 +406,7 @@ export function ChatPage() {
       type: 'email',
     })
     if (verifyError) {
-      setError('Kode salah, kedaluwarsa, atau tidak dapat digunakan.')
+      setError(chatAuthMessage('verify', verifyError))
       return
     }
     if (data.user) await loadAccount(data.user)
@@ -387,7 +420,7 @@ export function ChatPage() {
       type: 'signup',
       email: email.trim().toLowerCase(),
     })
-    if (resendError) setError('Pengiriman ulang dibatasi atau gagal.')
+    if (resendError) setError(chatAuthMessage('resend', resendError))
     else {
       setNotice('Kode baru telah dikirim bila akun memenuhi syarat.')
       setResendSeconds(60)
@@ -629,7 +662,7 @@ export function ChatPage() {
               <p>Private chat requires a Supabase Chat project. The public portfolio remains available.</p>
             </div>
           ) : authMode === 'verify' ? (
-            <form className="chat-auth" onSubmit={(event) => { event.preventDefault(); void verifyOtp() }}>
+            <form className="chat-auth" onSubmit={(event) => { event.preventDefault(); void runAuth('verify') }}>
               <p>Masukkan enam digit yang dikirim ke <strong>{maskedEmail(email)}</strong>.</p>
               <label>
                 Kode verifikasi
@@ -637,14 +670,14 @@ export function ChatPage() {
               </label>
               {notice && <p className="chat-notice" role="status">{notice}</p>}
               {error && <p className="chat-error" role="alert">{error}</p>}
-              <button type="submit" className="pill bright" disabled={otp.length !== 6}>Verifikasi</button>
-              <button type="button" className="pill" disabled={resendSeconds > 0} onClick={() => void resendOtp()}>
+              <button type="submit" className="pill bright" disabled={submitting || otp.length !== 6}>{submitting ? "Memproses…" : "Verifikasi"}</button>
+              <button type="button" className="pill" disabled={submitting || resendSeconds > 0} onClick={() => void runAuth('resend')}>
                 {resendSeconds > 0 ? `Kirim ulang dalam ${resendSeconds}d` : 'Kirim ulang'}
               </button>
-              <button type="button" className="pill" onClick={() => { setOtp(''); setError(''); setAuthMode('signup') }}>Ganti alamat</button>
+              <button type="button" className="pill" disabled={submitting} onClick={() => switchAuth('signup')}>Ganti alamat</button>
             </form>
           ) : (
-            <form className="chat-auth" onSubmit={(event) => { event.preventDefault(); void (authMode === 'signin' ? signIn() : signUp()) }}>
+            <form className="chat-auth" onSubmit={(event) => { event.preventDefault(); void runAuth(authMode) }}>
               {authMode === 'signup' && (
                 <label>
                   Username
@@ -658,7 +691,7 @@ export function ChatPage() {
               <label>
                 Password Chat
                 <span className="chat-password-row">
-                  <input type={showPassword ? 'text' : 'password'} value={password} autoComplete={authMode === 'signin' ? 'current-password' : 'new-password'} onChange={(event) => setPassword(event.target.value)} />
+                  <input disabled={submitting} type={showPassword ? 'text' : 'password'} value={password} autoComplete={authMode === 'signin' ? 'current-password' : 'new-password'} onChange={(event) => setPassword(event.target.value)} />
                   <button type="button" className="pill" onClick={() => setShowPassword((value) => !value)} aria-label={showPassword ? 'Sembunyikan password' : 'Tampilkan password'}>
                     {showPassword ? 'Sembunyikan' : 'Tampilkan'}
                   </button>
@@ -667,20 +700,20 @@ export function ChatPage() {
               {authMode === 'signup' && (
                 <label>
                   Konfirmasi password
-                  <input type={showPassword ? 'text' : 'password'} value={confirmPassword} autoComplete="new-password" onChange={(event) => setConfirmPassword(event.target.value)} />
+                  <input disabled={submitting} type={showPassword ? 'text' : 'password'} value={confirmPassword} autoComplete="new-password" onChange={(event) => setConfirmPassword(event.target.value)} />
                 </label>
               )}
               <p className="chat-gmail-note">Gunakan Gmail <strong>@gmail.com</strong>. Tidak memakai password Google atau akses kotak masuk.</p>
               {error && <p className="chat-error" role="alert">{error}</p>}
               {authMode === 'signin' ? (
                 <>
-                  <button type="submit" className="pill bright">Sign in</button>
-                  <button type="button" className="pill" onClick={() => { setError(''); setAuthMode('signup') }}>Create account</button>
+                  <button type="submit" className="pill bright" disabled={submitting}>{submitting ? "Memproses…" : "Sign in"}</button>
+                  <button type="button" className="pill" disabled={submitting} onClick={() => switchAuth('signup')}>Create account</button>
                 </>
               ) : (
                 <>
-                  <button type="submit" className="pill bright">Create account</button>
-                  <button type="button" className="pill" onClick={() => { setError(''); setAuthMode('signin') }}>Sign in</button>
+                  <button type="submit" className="pill bright" disabled={submitting}>{submitting ? "Memproses…" : "Create account"}</button>
+                  <button type="button" className="pill" disabled={submitting} onClick={() => switchAuth('signin')}>Sign in</button>
                 </>
               )}
               <button type="button" className="pill" onClick={cancelChat}>Cancel</button>

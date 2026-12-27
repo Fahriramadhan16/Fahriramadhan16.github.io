@@ -163,8 +163,8 @@ export function ProfileHeader({
                 src: profileConfig.cover,
                 alt: profileConfig.coverAlt,
                 caption: 'Illustrative coastal cover',
-                width: 2172,
-                height: 724,
+                width: 540,
+                height: 304,
                 type: 'concept',
                 isDummy: true,
               },
@@ -176,8 +176,8 @@ export function ProfileHeader({
         <img
           src={resolveMedia(profileConfig.cover)}
           alt={profileConfig.coverAlt}
-          width={2172}
-          height={724}
+          width={540}
+          height={304}
           loading="eager"
           decoding="sync"
           fetchPriority="high"
