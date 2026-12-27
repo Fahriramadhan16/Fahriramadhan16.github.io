@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { createClient, type SupabaseClient, type User } from '@supabase/supabase-js'
-import { ArrowLeft, LogOut, Send, Settings, UserRound } from 'lucide-react'
+import { ArrowLeft, LogOut, Send, Settings } from 'lucide-react'
 import { profileConfig } from '../config/site'
 import { Modal } from '../components/MediaViewer'
 
@@ -51,7 +51,7 @@ export function ChatPage() {
       setUser(data.session?.user ?? null)
       setLoading(false)
       if (!data.session?.user) setAuthOpen(true)
-      else await loadAccount(data.session.user)
+      else await loadAccount()
     })
     const { data } = client.auth.onAuthStateChange((_event, session) => {
       if (!active) return
@@ -69,7 +69,7 @@ export function ChatPage() {
     }
   }, [client])
 
-  async function loadAccount(sessionUser: User) {
+  async function loadAccount() {
     if (!client) return
     const { data, error: roleError } = await client.rpc('chat_my_role')
     if (roleError) {
@@ -121,7 +121,7 @@ export function ChatPage() {
       setError('Email atau password tidak valid.')
       return
     }
-    if (data.user) await loadAccount(data.user)
+    if (data.user) await loadAccount()
   }
 
   async function signUp() {
@@ -167,7 +167,7 @@ export function ChatPage() {
       setError('Kode salah, kedaluwarsa, atau tidak dapat digunakan.')
       return
     }
-    if (data.user) await loadAccount(data.user)
+    if (data.user) await loadAccount()
   }
 
   async function resendOtp() {

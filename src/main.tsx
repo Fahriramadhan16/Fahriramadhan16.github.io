@@ -361,6 +361,7 @@ function App() {
             <a href={pageLink('home', route.mode)}>Home</a>
             <a href={pageLink('projects', route.mode)}>Projects</a>
             {showGallery && <a href={pageLink('gallery', route.mode)}>Gallery</a>}
+            {ENABLE_CHAT && <a href={pageLink('chat', route.mode)}>Chat</a>}
             {ENABLE_ADMIN_DEMO && <a href="#/admin-demo">Admin Demo</a>}
             <button
               type="button"

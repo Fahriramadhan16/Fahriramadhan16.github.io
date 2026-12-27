@@ -127,6 +127,10 @@ test('Professional and demo routes resolve and block admin-demo in production', 
     }).mode,
     'pro',
   )
+  assert.equal(
+    readRoute('#/chat', { proProjects: projects, proFilters, allowDemo: false }).page,
+    'chat',
+  )
 })
 
 test('Visible categories compute dynamic counts and hide empty groups', () => {
