@@ -4,6 +4,8 @@ Chat is an isolated Supabase feature. It is disabled from the backend when envir
 
 ## Frontend configuration
 
+The staging project name is `fahri-chat-staging`.
+
 Set only public publishable values:
 
 ```env
