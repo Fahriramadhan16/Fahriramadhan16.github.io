@@ -30,6 +30,9 @@ begin
   if normalized !~ '^[a-z0-9_]{3,24}$' then
     raise exception 'Invalid username';
   end;
+  if normalized in ('admin', 'administrator', 'fahri', 'fahristudio', 'owner', 'system', 'moderator', 'support') then
+    raise exception 'Reserved username';
+  end;
   if exists (
     select 1 from public.chat_profiles p
     where p.username_normalized = normalized and p.user_id <> auth.uid()
