@@ -40,6 +40,20 @@ order:
 Do not run `supabase/admin/assign_admin.sql` until a verified visitor account exists.
 Stop if either migration reports an error and do not proceed to admin assignment.
 
+## Official CLI authentication and staging migration
+
+Run these commands in the user's terminal:
+
+```bash
+npx supabase login
+npx supabase link --project-ref titayjksfjqsvrkieqqg
+npx supabase db push
+```
+
+`db push` applies only versioned SQL migrations and does not assign an admin.
+If the CLI is preferred for remote verification, stop and review its proposed migration
+plan before approving it.
+
 ## Dashboard Auth configuration
 
 In `Authentication -> Providers -> Email`:
