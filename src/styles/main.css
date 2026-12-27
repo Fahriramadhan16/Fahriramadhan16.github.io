@@ -665,6 +665,15 @@ h1 {
   color: var(--muted);
   font-size: 0.78rem;
 }
+.chat-password-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 8px;
+}
+.chat-password-row .pill {
+  min-height: 44px;
+  padding-inline: 10px;
+}
 .chat-admin-shell {
   height: min(650px, calc(100dvh - 104px));
   min-height: 420px;

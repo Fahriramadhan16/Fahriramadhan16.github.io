@@ -42,6 +42,8 @@ export function ChatPage() {
   const [authMode, setAuthMode] = useState<AuthMode>('signin')
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
+  const [showPassword, setShowPassword] = useState(false)
+  const [confirmPassword, setConfirmPassword] = useState('')
   const [username, setUsername] = useState('')
   const [otp, setOtp] = useState('')
   const [error, setError] = useState('')
@@ -55,7 +57,21 @@ export function ChatPage() {
   const [profileDisplayName, setProfileDisplayName] = useState('')
   const [mobileThreadOpen, setMobileThreadOpen] = useState(false)
   const [search, setSearch] = useState('')
+  const [resendSeconds, setResendSeconds] = useState(0)
   const threadRef = useRef<HTMLDivElement>(null)
+
+  useEffect(() => {
+    if (resendSeconds <= 0) return
+    const timer = window.setTimeout(() => setResendSeconds((value) => value - 1), 1000)
+    return () => window.clearTimeout(timer)
+  }, [resendSeconds])
+
+  function maskedEmail(value: string) {
+    const [local, domain] = value.trim().toLowerCase().split('@')
+    if (!local || !domain) return value
+    const visible = local.slice(0, Math.min(2, local.length))
+    return `${visible}${'•'.repeat(Math.max(3, local.length - visible.length))}@${domain}`
+  }
 
   useEffect(() => {
     if (!client) {
@@ -248,6 +264,10 @@ export function ChatPage() {
       setError('Password Chat minimal 12 karakter.')
       return
     }
+    if (authMode === 'signup' && password !== confirmPassword) {
+      setError('Konfirmasi password tidak sama.')
+      return
+    }
     setLoading(true)
     const { error: signError } = await client.auth.signUp({
       email: normalizedEmail,
@@ -287,7 +307,10 @@ export function ChatPage() {
       email: email.trim().toLowerCase(),
     })
     if (resendError) setError('Pengiriman ulang dibatasi atau gagal.')
-    else setNotice('Kode baru telah dikirim bila akun memenuhi syarat.')
+    else {
+      setNotice('Kode baru telah dikirim bila akun memenuhi syarat.')
+      setResendSeconds(60)
+    }
   }
 
   async function sendMessage() {
@@ -518,7 +541,7 @@ export function ChatPage() {
             </div>
           ) : authMode === 'verify' ? (
             <form className="chat-auth" onSubmit={(event) => { event.preventDefault(); void verifyOtp() }}>
-              <p>Masukkan enam digit yang dikirim ke Gmail Anda.</p>
+              <p>Masukkan enam digit yang dikirim ke <strong>{maskedEmail(email)}</strong>.</p>
               <label>
                 Kode verifikasi
                 <input inputMode="numeric" autoComplete="one-time-code" value={otp} maxLength={6} onChange={(event) => setOtp(event.target.value.replace(/\D/g, ''))} />
@@ -526,7 +549,10 @@ export function ChatPage() {
               {notice && <p className="chat-notice" role="status">{notice}</p>}
               {error && <p className="chat-error" role="alert">{error}</p>}
               <button type="submit" className="pill bright" disabled={otp.length !== 6}>Verifikasi</button>
-              <button type="button" className="pill" onClick={() => void resendOtp()}>Kirim ulang</button>
+              <button type="button" className="pill" disabled={resendSeconds > 0} onClick={() => void resendOtp()}>
+                {resendSeconds > 0 ? `Kirim ulang dalam ${resendSeconds}d` : 'Kirim ulang'}
+              </button>
+              <button type="button" className="pill" onClick={() => { setOtp(''); setError(''); setAuthMode('signup') }}>Ganti alamat</button>
             </form>
           ) : (
             <form className="chat-auth" onSubmit={(event) => { event.preventDefault(); void (authMode === 'signin' ? signIn() : signUp()) }}>
@@ -542,8 +568,19 @@ export function ChatPage() {
               </label>
               <label>
                 Password Chat
-                <input type="password" value={password} autoComplete={authMode === 'signin' ? 'current-password' : 'new-password'} onChange={(event) => setPassword(event.target.value)} />
+                <span className="chat-password-row">
+                  <input type={showPassword ? 'text' : 'password'} value={password} autoComplete={authMode === 'signin' ? 'current-password' : 'new-password'} onChange={(event) => setPassword(event.target.value)} />
+                  <button type="button" className="pill" onClick={() => setShowPassword((value) => !value)} aria-label={showPassword ? 'Sembunyikan password' : 'Tampilkan password'}>
+                    {showPassword ? 'Sembunyikan' : 'Tampilkan'}
+                  </button>
+                </span>
               </label>
+              {authMode === 'signup' && (
+                <label>
+                  Konfirmasi password
+                  <input type={showPassword ? 'text' : 'password'} value={confirmPassword} autoComplete="new-password" onChange={(event) => setConfirmPassword(event.target.value)} />
+                </label>
+              )}
               <p className="chat-gmail-note">Gunakan Gmail <strong>@gmail.com</strong>. Tidak memakai password Google atau akses kotak masuk.</p>
               {error && <p className="chat-error" role="alert">{error}</p>}
               {authMode === 'signin' ? (
