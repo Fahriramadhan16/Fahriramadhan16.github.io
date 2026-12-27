@@ -1,0 +1,475 @@
+{
+  "checks": [
+    {
+      "name": "Desktop profile photo loaded",
+      "pass": true,
+      "detail": "{\"src\":\"./assets/profile/profile-photo.webp\",\"complete\":true,\"naturalWidth\":1000,\"naturalHeight\":1000}"
+    },
+    {
+      "name": "Desktop initial images intact",
+      "pass": true,
+      "detail": "total=9, broken=0"
+    },
+    {
+      "name": "Desktop CV Preview & Download buttons visible",
+      "pass": true,
+      "detail": "preview=true, download=true"
+    },
+    {
+      "name": "Desktop catalog shows 7 projects & 3-col footer",
+      "pass": true,
+      "detail": "cards=7, counter=7 projects, footerCols=3"
+    },
+    {
+      "name": "Detail EMS initial slide (1 / 5)",
+      "pass": true,
+      "detail": "{\"h2\":\"Employee Management System · HR records with exit-date integrity\",\"caption\":\"1. Overview dashboard — synthetic dataset (89 employees, 8 departments)1 / 5\",\"dots\":5,\"imgSrc\":\"./assets/mockups/emp-overview.svg\",\"imgOk\":true,\"hasGithub\":true,\"hasUnconfirmedStreamlit\":true}"
+    },
+    {
+      "name": "Detail EMS carousel Next & Dot #5",
+      "pass": true,
+      "detail": "2. Employee data management — searchable synthetic directory2 / 5 -> 5. Analytics & reporting — headcount trend and export pipeline5 / 5"
+    },
+    {
+      "name": "Lightbox open, Zoom toggle, Escape restore scroll lock",
+      "pass": true,
+      "detail": "open=true, zoomed=true, closed=true"
+    },
+    {
+      "name": "Home page CV timeline, featured work, & certs (review)",
+      "pass": true,
+      "detail": "{\"featuredCards\":3,\"journeyCount\":5,\"certsCount\":5,\"hasBpjs\":true,\"hasLab\":true,\"hasToefl\":true,\"hasTemplateCert\":true}"
+    },
+    {
+      "name": "Gallery 10 items, category filter & reset",
+      "pass": true,
+      "detail": "all=10, broken=0, tech=3, reset=10"
+    },
+    {
+      "name": "Settings dropdown includes Sound, Volume 30%, Test Sound, Reset",
+      "pass": true,
+      "detail": "vol=0.3"
+    },
+    {
+      "name": "Theme toggle switches Dark ↔ Light cleanly",
+      "pass": true,
+      "detail": "light=light"
+    },
+    {
+      "name": "CV Preview modal opens iframe & closes cleanly",
+      "pass": true,
+      "detail": "open=true, closed=true"
+    },
+    {
+      "name": "Whisper modal blank guard, error, retry, & simulated done",
+      "pass": true,
+      "detail": "blankDisabled=true, retry=true, done=true"
+    },
+    {
+      "name": "Admin Demo KPIs, search, read toggle, delete confirm",
+      "pass": true,
+      "detail": "kpis=Total Messages: 7, Unread: 4, Read: 3, Projects: 7, Gallery Assets: 10, Certificates: 5 | search=1 | unreadBtn=true | pag=PreviousPage 1 of 2 (6 items)Next"
+    },
+    {
+      "name": "10-viewport responsive matrix (40 checks)",
+      "pass": true,
+      "detail": "0px overflow everywhere"
+    },
+    {
+      "name": "Mobile nav active label unclipped (320/360/390)",
+      "pass": true,
+      "detail": "All unclipped"
+    },
+    {
+      "name": "Offline preview.html (file://) loads with zero broken assets",
+      "pass": true,
+      "detail": "{\"cards\":7,\"totalImgs\":9,\"broken\":0}"
+    },
+    {
+      "name": "Zero console/runtime errors",
+      "pass": true,
+      "detail": "[]"
+    },
+    {
+      "name": "Zero failed HTTP/asset requests",
+      "pass": true,
+      "detail": "[]"
+    }
+  ],
+  "overflowMatrix": [
+    {
+      "route": "#/projects",
+      "width": 320,
+      "scrollWidth": 320,
+      "innerWidth": 320,
+      "overflow": 0,
+      "labelText": "Projects",
+      "clipped": false
+    },
+    {
+      "route": "#/projects",
+      "width": 360,
+      "scrollWidth": 360,
+      "innerWidth": 360,
+      "overflow": 0,
+      "labelText": "Projects",
+      "clipped": false
+    },
+    {
+      "route": "#/projects",
+      "width": 375,
+      "scrollWidth": 375,
+      "innerWidth": 375,
+      "overflow": 0,
+      "labelText": "Projects",
+      "clipped": false
+    },
+    {
+      "route": "#/projects",
+      "width": 390,
+      "scrollWidth": 390,
+      "innerWidth": 390,
+      "overflow": 0,
+      "labelText": "Projects",
+      "clipped": false
+    },
+    {
+      "route": "#/projects",
+      "width": 414,
+      "scrollWidth": 414,
+      "innerWidth": 414,
+      "overflow": 0,
+      "labelText": "Projects",
+      "clipped": false
+    },
+    {
+      "route": "#/projects",
+      "width": 768,
+      "scrollWidth": 753,
+      "innerWidth": 768,
+      "overflow": 0,
+      "labelText": "Projects",
+      "clipped": false
+    },
+    {
+      "route": "#/projects",
+      "width": 1024,
+      "scrollWidth": 1009,
+      "innerWidth": 1024,
+      "overflow": 0,
+      "labelText": "Projects",
+      "clipped": false
+    },
+    {
+      "route": "#/projects",
+      "width": 1366,
+      "scrollWidth": 1351,
+      "innerWidth": 1366,
+      "overflow": 0,
+      "labelText": "Projects",
+      "clipped": false
+    },
+    {
+      "route": "#/projects",
+      "width": 1440,
+      "scrollWidth": 1425,
+      "innerWidth": 1440,
+      "overflow": 0,
+      "labelText": "Projects",
+      "clipped": false
+    },
+    {
+      "route": "#/projects",
+      "width": 1920,
+      "scrollWidth": 1905,
+      "innerWidth": 1920,
+      "overflow": 0,
+      "labelText": "Projects",
+      "clipped": false
+    },
+    {
+      "route": "#/home",
+      "width": 320,
+      "scrollWidth": 320,
+      "innerWidth": 320,
+      "overflow": 0,
+      "labelText": "Home",
+      "clipped": false
+    },
+    {
+      "route": "#/home",
+      "width": 360,
+      "scrollWidth": 360,
+      "innerWidth": 360,
+      "overflow": 0,
+      "labelText": "Home",
+      "clipped": false
+    },
+    {
+      "route": "#/home",
+      "width": 375,
+      "scrollWidth": 375,
+      "innerWidth": 375,
+      "overflow": 0,
+      "labelText": "Home",
+      "clipped": false
+    },
+    {
+      "route": "#/home",
+      "width": 390,
+      "scrollWidth": 390,
+      "innerWidth": 390,
+      "overflow": 0,
+      "labelText": "Home",
+      "clipped": false
+    },
+    {
+      "route": "#/home",
+      "width": 414,
+      "scrollWidth": 414,
+      "innerWidth": 414,
+      "overflow": 0,
+      "labelText": "Home",
+      "clipped": false
+    },
+    {
+      "route": "#/home",
+      "width": 768,
+      "scrollWidth": 753,
+      "innerWidth": 768,
+      "overflow": 0,
+      "labelText": "Home",
+      "clipped": false
+    },
+    {
+      "route": "#/home",
+      "width": 1024,
+      "scrollWidth": 1009,
+      "innerWidth": 1024,
+      "overflow": 0,
+      "labelText": "Home",
+      "clipped": false
+    },
+    {
+      "route": "#/home",
+      "width": 1366,
+      "scrollWidth": 1351,
+      "innerWidth": 1366,
+      "overflow": 0,
+      "labelText": "Home",
+      "clipped": false
+    },
+    {
+      "route": "#/home",
+      "width": 1440,
+      "scrollWidth": 1425,
+      "innerWidth": 1440,
+      "overflow": 0,
+      "labelText": "Home",
+      "clipped": false
+    },
+    {
+      "route": "#/home",
+      "width": 1920,
+      "scrollWidth": 1905,
+      "innerWidth": 1920,
+      "overflow": 0,
+      "labelText": "Home",
+      "clipped": false
+    },
+    {
+      "route": "#/gallery",
+      "width": 320,
+      "scrollWidth": 320,
+      "innerWidth": 320,
+      "overflow": 0,
+      "labelText": "Gallery",
+      "clipped": false
+    },
+    {
+      "route": "#/gallery",
+      "width": 360,
+      "scrollWidth": 360,
+      "innerWidth": 360,
+      "overflow": 0,
+      "labelText": "Gallery",
+      "clipped": false
+    },
+    {
+      "route": "#/gallery",
+      "width": 375,
+      "scrollWidth": 375,
+      "innerWidth": 375,
+      "overflow": 0,
+      "labelText": "Gallery",
+      "clipped": false
+    },
+    {
+      "route": "#/gallery",
+      "width": 390,
+      "scrollWidth": 390,
+      "innerWidth": 390,
+      "overflow": 0,
+      "labelText": "Gallery",
+      "clipped": false
+    },
+    {
+      "route": "#/gallery",
+      "width": 414,
+      "scrollWidth": 414,
+      "innerWidth": 414,
+      "overflow": 0,
+      "labelText": "Gallery",
+      "clipped": false
+    },
+    {
+      "route": "#/gallery",
+      "width": 768,
+      "scrollWidth": 753,
+      "innerWidth": 768,
+      "overflow": 0,
+      "labelText": "Gallery",
+      "clipped": false
+    },
+    {
+      "route": "#/gallery",
+      "width": 1024,
+      "scrollWidth": 1009,
+      "innerWidth": 1024,
+      "overflow": 0,
+      "labelText": "Gallery",
+      "clipped": false
+    },
+    {
+      "route": "#/gallery",
+      "width": 1366,
+      "scrollWidth": 1351,
+      "innerWidth": 1366,
+      "overflow": 0,
+      "labelText": "Gallery",
+      "clipped": false
+    },
+    {
+      "route": "#/gallery",
+      "width": 1440,
+      "scrollWidth": 1425,
+      "innerWidth": 1440,
+      "overflow": 0,
+      "labelText": "Gallery",
+      "clipped": false
+    },
+    {
+      "route": "#/gallery",
+      "width": 1920,
+      "scrollWidth": 1905,
+      "innerWidth": 1920,
+      "overflow": 0,
+      "labelText": "Gallery",
+      "clipped": false
+    },
+    {
+      "route": "#/admin-demo",
+      "width": 320,
+      "scrollWidth": 320,
+      "innerWidth": 320,
+      "overflow": 0,
+      "labelText": "",
+      "clipped": false
+    },
+    {
+      "route": "#/admin-demo",
+      "width": 360,
+      "scrollWidth": 360,
+      "innerWidth": 360,
+      "overflow": 0,
+      "labelText": "",
+      "clipped": false
+    },
+    {
+      "route": "#/admin-demo",
+      "width": 375,
+      "scrollWidth": 375,
+      "innerWidth": 375,
+      "overflow": 0,
+      "labelText": "",
+      "clipped": false
+    },
+    {
+      "route": "#/admin-demo",
+      "width": 390,
+      "scrollWidth": 390,
+      "innerWidth": 390,
+      "overflow": 0,
+      "labelText": "",
+      "clipped": false
+    },
+    {
+      "route": "#/admin-demo",
+      "width": 414,
+      "scrollWidth": 414,
+      "innerWidth": 414,
+      "overflow": 0,
+      "labelText": "",
+      "clipped": false
+    },
+    {
+      "route": "#/admin-demo",
+      "width": 768,
+      "scrollWidth": 753,
+      "innerWidth": 768,
+      "overflow": 0,
+      "labelText": "",
+      "clipped": false
+    },
+    {
+      "route": "#/admin-demo",
+      "width": 1024,
+      "scrollWidth": 1009,
+      "innerWidth": 1024,
+      "overflow": 0,
+      "labelText": "",
+      "clipped": false
+    },
+    {
+      "route": "#/admin-demo",
+      "width": 1366,
+      "scrollWidth": 1351,
+      "innerWidth": 1366,
+      "overflow": 0,
+      "labelText": "",
+      "clipped": false
+    },
+    {
+      "route": "#/admin-demo",
+      "width": 1440,
+      "scrollWidth": 1425,
+      "innerWidth": 1440,
+      "overflow": 0,
+      "labelText": "",
+      "clipped": false
+    },
+    {
+      "route": "#/admin-demo",
+      "width": 1920,
+      "scrollWidth": 1905,
+      "innerWidth": 1920,
+      "overflow": 0,
+      "labelText": "",
+      "clipped": false
+    }
+  ],
+  "consoleErrors": [],
+  "consoleWarnings": [],
+  "failedRequests": [],
+  "screenshots": [
+    "/home/fahriramadhan16/Documents/CODING/Fahri-Whisper-TypeScript-v0.1.0/fahri-studio/qa-screenshots/desktop-projects-dark-1366.png",
+    "/home/fahriramadhan16/Documents/CODING/Fahri-Whisper-TypeScript-v0.1.0/fahri-studio/qa-screenshots/desktop-projects-cards-1366.png",
+    "/home/fahriramadhan16/Documents/CODING/Fahri-Whisper-TypeScript-v0.1.0/fahri-studio/qa-screenshots/desktop-detail-ems-1366.png",
+    "/home/fahriramadhan16/Documents/CODING/Fahri-Whisper-TypeScript-v0.1.0/fahri-studio/qa-screenshots/desktop-home-1366.png",
+    "/home/fahriramadhan16/Documents/CODING/Fahri-Whisper-TypeScript-v0.1.0/fahri-studio/qa-screenshots/desktop-gallery-1366.png",
+    "/home/fahriramadhan16/Documents/CODING/Fahri-Whisper-TypeScript-v0.1.0/fahri-studio/qa-screenshots/desktop-projects-light-1366.png",
+    "/home/fahriramadhan16/Documents/CODING/Fahri-Whisper-TypeScript-v0.1.0/fahri-studio/qa-screenshots/desktop-admin-demo-1366.png",
+    "/home/fahriramadhan16/Documents/CODING/Fahri-Whisper-TypeScript-v0.1.0/fahri-studio/qa-screenshots/mobile-projects-390.png",
+    "/home/fahriramadhan16/Documents/CODING/Fahri-Whisper-TypeScript-v0.1.0/fahri-studio/qa-screenshots/mobile-projects-cards-390.png"
+  ]
+}

@@ -1,0 +1,802 @@
+import type { Project } from '../types/index.ts'
+
+export const projects: Project[] = [
+  {
+    slug: 'employee-management-system',
+    name: 'Employee Management System',
+    title: 'HR records with exit-date integrity',
+    status: 'published',
+    featured: true,
+    groups: ['Web Development', 'Data Analytics', 'Information Systems', 'Database'],
+    tags: ['Python', 'Streamlit', 'SQLite'],
+    summary:
+      'HR workspace enforcing exit-date tenure freezing, Excel/CSV imports, role-based access, contract tracking, and audited reporting.',
+    insight:
+      'Tenure calculations silently drift when deactivated accounts keep counting forward. Requiring an exit date freezes service length at the exact departure day — for example, 1 Jan 2018 to 1 Jul 2022 always computes 4 years 6 months.',
+    year: 2025,
+    role: 'Developer & Systems Designer',
+    sampleBadge: 'Interface Illustration · Sample Data',
+    media: [
+      {
+        id: 'emp-overview',
+        src: 'assets/mockups/emp-overview.svg',
+        alt: 'Interface illustration of the Employee Management System overview dashboard using sample data (89 employees, 8 departments)',
+        caption: '1. Overview dashboard — sample dataset (89 employees, 8 departments)',
+        width: 1200,
+        height: 675,
+        type: 'mockup',
+        isDummy: true,
+        badge: 'Sample Data',
+      },
+      {
+        id: 'emp-directory',
+        src: 'assets/mockups/emp-directory.svg',
+        alt: 'Interface illustration of the searchable employee directory with department filters and tenure calculation',
+        caption: '2. Employee data management — searchable directory',
+        width: 1200,
+        height: 675,
+        type: 'mockup',
+        isDummy: true,
+        badge: 'Interface Illustration',
+      },
+      {
+        id: 'emp-register',
+        src: 'assets/mockups/emp-register.svg',
+        alt: 'Interface illustration of the registration and deactivation form enforcing mandatory exit dates',
+        caption: '3. Registration & exit-date validation (2018-01-01 → 2022-07-01 = 4y 6m)',
+        width: 1200,
+        height: 675,
+        type: 'mockup',
+        isDummy: true,
+        badge: 'Interface Illustration',
+      },
+      {
+        id: 'emp-contracts',
+        src: 'assets/mockups/emp-contracts.svg',
+        alt: 'Interface illustration of contract renewal timeline monitoring with 30-day alerts',
+        caption: '4. Contract monitoring — renewal timeline & alerts',
+        width: 1200,
+        height: 675,
+        type: 'mockup',
+        isDummy: true,
+        badge: 'Concept Preview',
+      },
+      {
+        id: 'emp-analytics',
+        src: 'assets/mockups/emp-analytics.svg',
+        alt: 'Interface illustration of HR analytics, headcount trend, and CSV/Excel export pipeline',
+        caption: '5. Analytics & reporting — headcount trend and export pipeline',
+        width: 1200,
+        height: 675,
+        type: 'mockup',
+        isDummy: true,
+        badge: 'Sample Data',
+      },
+    ],
+    links: [
+      {
+        label: 'GitHub Repository',
+        url: 'https://github.com/Fahriramadhan16/employee-management',
+        kind: 'repo',
+        status: 'live',
+      },
+      {
+        label: 'Streamlit App (Access Required)',
+        url: 'https://fahri-employee-management.streamlit.app/',
+        kind: 'demo',
+        status: 'auth-required',
+        note: 'Redirects to Streamlit authentication / access control.',
+      },
+    ],
+    caseStudy: {
+      context:
+        'Spreadsheet-based HR tracking loses consistency when employees transfer roles, renew contracts, or depart. This system organizes records inside a structured SQLite database with role-based access and reporting views.',
+      problemStatement:
+        'Manual HR spreadsheets allow deactivated employees to keep accruing tenure and make contract expiration tracking error-prone.',
+      objectives: [
+        'Freeze employee tenure accurately at the recorded exit date.',
+        'Support structured Excel/CSV imports alongside validation checks.',
+        'Provide clear role separation between administrators and read-only viewers.',
+      ],
+      myRole:
+        'Designed the relational schema, tenure calculation rules, import workflow, role permissions, and Streamlit interface.',
+      teamBoundary: 'Independent portfolio repository published under github.com/Fahriramadhan16.',
+      keyFeatures: [
+        'Mandatory exit-date enforcement when deactivating employee accounts.',
+        'Searchable directory with department and status filters.',
+        'Contract monitoring timeline with advance renewal indicators.',
+        'Audit log capturing record changes for accountability.',
+      ],
+      decisions: [
+        'Freeze tenure calculation on the recorded exit date (e.g., 1 Jan 2018 → 1 Jul 2022 = 4 years 6 months).',
+        'Require a valid exit date before marking an employee inactive.',
+        'Separate admin write permissions from reader-only reporting views.',
+        'Record change events in an audit log for traceability.',
+      ],
+      systemFlow: [
+        'Admin creates or imports employee records via structured form or Excel/CSV upload.',
+        'Validation enforces required fields, valid date ranges, and exit date on deactivation.',
+        'Dashboard summarizes workforce metrics (illustrated using 89 sample records across 8 departments).',
+        'Reader role reviews reports and exports summaries without modifying source data.',
+      ],
+      techChoices: [
+        { name: 'Python', reason: 'Clean data parsing and validation for Excel/CSV imports.' },
+        { name: 'Streamlit', reason: 'Fast development of internal HR forms, filters, and dashboards.' },
+        { name: 'SQLite', reason: 'Lightweight relational storage with zero external server setup.' },
+      ],
+      testEvidence: [
+        'Verified tenure freeze edge case using sample dates: 1 Jan 2018 → 1 Jul 2022 = 4 years 6 months.',
+        'Sample dataset demonstrates 89 records across 8 departments without exposing real employee data.',
+      ],
+      results:
+        'Delivered a working Python/Streamlit/SQLite repository demonstrating HR record integrity, validation, and role-based reporting.',
+      limitations: [
+        'Interface previews shown on this page are illustrative mockups with sample data.',
+        'The hosted Streamlit deployment requires sign-in / access approval.',
+        'SQLite is designed for small local teams; concurrent multi-site use would require PostgreSQL.',
+      ],
+      nextSteps: [
+        'Add automated pytest suites covering CSV import parsing and date edge cases.',
+        'Provide a PostgreSQL migration option for larger multi-user deployments.',
+      ],
+    },
+  },
+  {
+    slug: 'scholarcomp',
+    name: 'ScholarComp',
+    title: 'Scholarship & competition management platform',
+    status: 'published',
+    featured: true,
+    groups: ['Web Development', 'Information Systems', 'Database'],
+    tags: ['PHP', 'Laravel', 'MySQL', 'UML'],
+    summary:
+      'Diploma III Final Project at Universitas Sriwijaya with role-based access control to manage student accounts, scholarships, and competition listings.',
+    insight:
+      'Students waste time verifying scattered announcements across social feeds. Splitting discovery, verifier review, and admin governance keeps published opportunities reliable and easier to compare.',
+    year: 2026,
+    period: 'Jan 2026 – Jun 2026',
+    role: 'Final Project Developer (D3 Universitas Sriwijaya)',
+    sampleBadge: 'Interface Illustration · Sample Data',
+    media: [
+      {
+        id: 'scholar-landing',
+        src: 'assets/mockups/scholar-landing.svg',
+        alt: 'Interface illustration of ScholarComp landing page showcasing student, verifier, and admin workflows',
+        caption: '1. Landing page — student, verifier, and admin flows',
+        width: 1200,
+        height: 675,
+        type: 'mockup',
+        isDummy: true,
+        badge: 'Interface Illustration',
+      },
+      {
+        id: 'scholar-directory',
+        src: 'assets/mockups/scholar-directory.svg',
+        alt: 'Interface illustration of the scholarship and competition directory with sample listings',
+        caption: '2. Scholarship & competition directory — sample listings',
+        width: 1200,
+        height: 675,
+        type: 'mockup',
+        isDummy: true,
+        badge: 'Sample Data',
+      },
+      {
+        id: 'scholar-student',
+        src: 'assets/mockups/scholar-student.svg',
+        alt: 'Interface illustration of the student dashboard showing saved shortlist and deadlines',
+        caption: '3. Student dashboard — saved shortlist & deadline tracker',
+        width: 1200,
+        height: 675,
+        type: 'mockup',
+        isDummy: true,
+        badge: 'Interface Illustration',
+      },
+      {
+        id: 'scholar-verifier',
+        src: 'assets/mockups/scholar-verifier.svg',
+        alt: 'Interface illustration of the verification queue for approving or returning submissions',
+        caption: '4. Verification management — pre-publication review queue',
+        width: 1200,
+        height: 675,
+        type: 'mockup',
+        isDummy: true,
+        badge: 'Concept Preview',
+      },
+      {
+        id: 'scholar-admin',
+        src: 'assets/mockups/scholar-admin.svg',
+        alt: 'Interface illustration of the administrator dashboard with role-based access control table',
+        caption: '5. Administrator dashboard — user & RBAC governance',
+        width: 1200,
+        height: 675,
+        type: 'mockup',
+        isDummy: true,
+        badge: 'Interface Illustration',
+      },
+    ],
+    links: [],
+    caseStudy: {
+      context:
+        'Built as the Diploma III Management Informatics Final Project (Jan–Jun 2026) at the Faculty of Computer Science, Universitas Sriwijaya, centralizing verified scholarship and competition listings for students.',
+      problemStatement:
+        'Students frequently miss or struggle to verify scholarship and competition opportunities scattered across informal messaging channels.',
+      objectives: [
+        'Centralize scholarship and competition listings inside one structured web platform.',
+        'Implement role-based access control separating students, verifiers, and administrators.',
+        'Model business processes clearly using ERD, UML, and system flowcharts.',
+      ],
+      myRole:
+        'Built a Laravel/MySQL web application with role-based access control, designed the ERD and UML models, and verified core functionality through black-box testing.',
+      teamBoundary: 'Scope reflects verified entries from the D3 Final Project documentation.',
+      keyFeatures: [
+        'Role-based dashboards for Students, Verifiers, and Administrators.',
+        'Searchable catalog with category filtering and bookmark saving.',
+        'Pending verification queue ensuring listing quality prior to publication.',
+      ],
+      decisions: [
+        'Separate discovery, moderation, and platform administration into distinct role workflows.',
+        'Hold submitted listings inside a review queue before public display.',
+        'Structure relational MySQL tables around accounts, roles, listings, and review status.',
+      ],
+      systemFlow: [
+        'Students browse, filter, and bookmark scholarship or competition opportunities.',
+        'Verifiers review pending entries and approve or return them with clear status.',
+        'Administrators govern user accounts, role assignments, and categories.',
+      ],
+      techChoices: [
+        { name: 'PHP & Laravel', reason: 'Structured MVC architecture, authentication, validation, and role middleware.' },
+        { name: 'MySQL', reason: 'Relational integrity for accounts, roles, listings, and bookmarks.' },
+        { name: 'UML & ERD', reason: 'Clear pre-implementation modeling for actors, workflows, and schema.' },
+      ],
+      testEvidence: [
+        'Verified core user flows through black-box functional testing across account and listing modules.',
+      ],
+      results:
+        'Completed as the Diploma III Final Project supporting organized scholarship and competition discovery for Faculty of Computer Science students.',
+      limitations: [
+        'Visual screens presented here are interface illustrations using sample listings.',
+        'No public live URL is published at this time.',
+      ],
+      nextSteps: [
+        'Add automated deadline reminders and public API filtering.',
+        'Publish sanitized demonstration screenshots when available.',
+      ],
+    },
+  },
+  {
+    slug: 'industrial-workforce-sql',
+    name: 'Industrial Workforce & HR Management Database',
+    title: 'Relational HR & attendance database',
+    status: 'published',
+    featured: true,
+    groups: ['Database', 'Data Analytics', 'Information Systems'],
+    tags: ['CS50 SQL', 'SQLite', 'ERD', 'Triggers'],
+    summary:
+      'CS50 SQL relational database enforcing assignment integrity, contracts, attendance, and leave rules via triggers, views, and explicit indexes.',
+    insight:
+      'Scheduling conflicts are cheapest to prevent inside the database itself. Using write-time triggers to reject overlapping assignments ensures invalid rosters fail before entering reports.',
+    year: 2025,
+    role: 'Database Designer & Author',
+    sampleBadge: 'Concept Preview · Sample Data',
+    media: [
+      {
+        id: 'sql-erd',
+        src: 'assets/mockups/sql-erd.svg',
+        alt: 'Conceptual Entity Relationship Diagram representing 9 normalized tables',
+        caption: '1. Conceptual ERD — 9 normalized tables connected via PK/FK constraints',
+        width: 1200,
+        height: 675,
+        type: 'diagram',
+        isDummy: true,
+        badge: 'Concept Preview',
+      },
+      {
+        id: 'sql-relations',
+        src: 'assets/mockups/sql-relations.svg',
+        alt: 'Schema objects matrix showing 4 views, 5 explicit indexes, and 2 integrity triggers',
+        caption: '2. Database objects — 4 views, 5 explicit indexes, 2 triggers',
+        width: 1200,
+        height: 675,
+        type: 'diagram',
+        isDummy: true,
+        badge: 'Concept Preview',
+      },
+      {
+        id: 'sql-query',
+        src: 'assets/mockups/sql-query.svg',
+        alt: 'Conceptual SQL trigger query rejecting overlapping assignment date ranges',
+        caption: '3. SQL query example — overlap prevention trigger pattern',
+        width: 1200,
+        height: 675,
+        type: 'diagram',
+        isDummy: true,
+        badge: 'Concept Preview',
+      },
+      {
+        id: 'sql-results',
+        src: 'assets/mockups/sql-results.svg',
+        alt: 'Sample query result table aggregating 140 attendance records across 10 employees',
+        caption: '4. Query result table — 10 sample employees, 140 attendance rows',
+        width: 1200,
+        height: 675,
+        type: 'mockup',
+        isDummy: true,
+        badge: 'Sample Data',
+      },
+      {
+        id: 'sql-testing',
+        src: 'assets/mockups/sql-testing.svg',
+        alt: 'Integrity test illustration comparing accepted non-overlapping shift vs trigger-aborted overlap',
+        caption: '5. Integrity testing — overlapping assignment rejected by trigger',
+        width: 1200,
+        height: 675,
+        type: 'diagram',
+        isDummy: true,
+        badge: 'Concept Preview',
+      },
+    ],
+    links: [
+      {
+        label: 'Walkthrough Video',
+        url: 'https://youtu.be/zsFS6MNkrjU',
+        kind: 'video',
+        status: 'live',
+      },
+    ],
+    caseStudy: {
+      context:
+        'Built for CS50 SQL to model industrial workforce operations — tracking employee contracts, site assignments, daily attendance, and leave requests with strict relational integrity.',
+      problemStatement:
+        'Without database-level constraints, overlapping shift assignments and disconnected contract records easily corrupt operational reports.',
+      objectives: [
+        'Design a normalized relational schema covering contracts, rosters, attendance, and leave.',
+        'Reject overlapping employee shift assignments automatically via SQL triggers.',
+        'Optimize recurring queries with views and explicit indexes.',
+      ],
+      myRole:
+        'Designed the schema, constraints, views, explicit indexes, triggers, sample seed dataset, and walkthrough video.',
+      teamBoundary: 'Individual database project. Other coursework solutions are excluded.',
+      keyFeatures: [
+        '9 normalized tables with PK/FK integrity constraints.',
+        '4 prebuilt reporting views for recurring workforce queries.',
+        '5 explicit indexes targeting frequent lookup and date-range joins.',
+        '2 write-time triggers blocking conflicting shift overlaps.',
+      ],
+      decisions: [
+        'Enforce non-overlapping assignments inside SQLite using triggers rather than trusting caller logic.',
+        'Expose reusable reporting views to simplify downstream analytics.',
+        'Add explicit indexes on attendance and assignment query paths.',
+      ],
+      systemFlow: [
+        'Tables store departments, employees, contracts, sites, shifts, assignments, attendance, leave, and audit entries.',
+        'Triggers inspect INSERT and UPDATE date ranges and abort overlapping assignments.',
+        'Reporting views summarize 10 synthetic employees and 140 attendance records.',
+      ],
+      techChoices: [
+        { name: 'SQLite / CS50 SQL', reason: 'Self-contained relational engine supporting triggers, views, and foreign keys.' },
+        { name: 'Explicit Indexing', reason: 'Demonstrates deliberate query-path optimization for HR lookups.' },
+      ],
+      testEvidence: [
+        'Documented footprint: 9 tables, 4 views, 5 explicit indexes, 2 triggers, 10 synthetic employees, 140 attendance rows.',
+        'Trigger verification confirms conflicting shift inserts are aborted.',
+        'Walkthrough video available publicly on YouTube.',
+      ],
+      results:
+        'Demonstrated enforceable operational data integrity directly at the database layer with reproducible SQL documentation.',
+      limitations: [
+        'Visual diagrams shown here are conceptual illustrations of the documented schema.',
+        'Sample dataset is compact for clear integrity verification.',
+      ],
+      nextSteps: [
+        'Adapt schema patterns to PostgreSQL with exclusion constraints (`EXCLUDE USING gist`).',
+      ],
+    },
+  },
+  {
+    slug: 'd-rebook',
+    name: 'D-Rebook',
+    title: 'Healthcare partner reporting & feedback platform',
+    status: 'published',
+    groups: ['Web Development', 'Information Systems', 'Database'],
+    tags: ['PHP', 'Laravel', 'MySQL', 'Tailwind CSS'],
+    summary:
+      'Internship team project at BPJS Kesehatan Palembang supporting structured reporting and feedback workflows with partner healthcare facilities.',
+    insight:
+      'Clear workflow modeling before coding prevents miscommunication between branch staff and partner facilities. Observation, interviews, flowcharts, and ERDs keep every status transition transparent.',
+    year: 2025,
+    period: 'Jun 2025 – Aug 2025',
+    role: 'Systems Analysis & Team Contributor',
+    sampleBadge: 'Concept Preview · Sample Data',
+    media: [
+      {
+        id: 'drebook-workflow',
+        src: 'assets/mockups/drebook-workflow.svg',
+        alt: 'Concept preview of the D-Rebook reporting and feedback workflow using sample data',
+        caption: '1. Partner feedback workflow — 4-step tracking pipeline',
+        width: 1200,
+        height: 675,
+        type: 'mockup',
+        isDummy: true,
+        badge: 'Concept Preview',
+      },
+      {
+        id: 'drebook-feedback',
+        src: 'assets/mockups/drebook-feedback.svg',
+        alt: 'Interface illustration of the feedback ticket queue containing sample data only',
+        caption: '2. Feedback ticket queue — illustrative interface',
+        width: 1200,
+        height: 675,
+        type: 'mockup',
+        isDummy: true,
+        badge: 'Sample Data',
+      },
+      {
+        id: 'drebook-erd',
+        src: 'assets/mockups/drebook-erd.svg',
+        alt: 'Conceptual system architecture and ERD sketch for D-Rebook',
+        caption: '3. Conceptual ERD — roles, feedback reports, and follow-ups',
+        width: 1200,
+        height: 675,
+        type: 'diagram',
+        isDummy: true,
+        badge: 'Concept Preview',
+      },
+    ],
+    links: [],
+    caseStudy: {
+      context:
+        'Developed as a team project during my internship at BPJS Kesehatan, Palembang Branch Office (Jun–Aug 2025) to improve how partner healthcare facilities submit reports and feedback.',
+      problemStatement:
+        'Feedback and reporting exchanges between branch teams and healthcare partners benefit from structured tracking rather than unstructured channels.',
+      objectives: [
+        'Capture operational requirements through direct observation and user interviews.',
+        'Model clear system flowcharts, database design, ERDs, and UI/UX prototypes.',
+        'Support functional verification using black-box testing.',
+      ],
+      myRole:
+        'Gathered requirements through observation and user interviews, analyzed workflows, contributed to system flowcharts, database design, ERDs, and UI/UX prototypes, and participated in black-box functional testing.',
+      teamBoundary:
+        'Collaborative internship project. No internal agency data, facility names, or patient records are reproduced.',
+      keyFeatures: [
+        'Structured partner submission and status tracking workflow.',
+        'Normalized relational schema for roles, feedback entries, and follow-ups.',
+      ],
+      decisions: [
+        'Anchor database design and UI prototypes on observed field workflows and interviews.',
+        'Present public portfolio visuals strictly using generic sample data.',
+      ],
+      systemFlow: [
+        'Partner submits a structured report or feedback entry.',
+        'Branch staff triage, investigate, and record status updates.',
+        'Verified follow-up closes the loop inside one auditable record.',
+      ],
+      techChoices: [
+        { name: 'PHP & Laravel', reason: 'Rapid CRUD, validation, and role-protected routing.' },
+        { name: 'MySQL', reason: 'Normalized storage for partners, reports, and follow-ups.' },
+        { name: 'Tailwind CSS', reason: 'Clean, maintainable utility styling for administrative interfaces.' },
+      ],
+      testEvidence: [
+        'Participated in black-box functional testing across reporting and status flows during the internship.',
+      ],
+      results:
+        'Strengthened practical experience in end-to-end systems analysis, team collaboration, and functional testing in a public-sector setting.',
+      limitations: [
+        'Internal production screenshots and datasets are confidential and intentionally excluded.',
+      ],
+      nextSteps: [
+        'Continue applying structured workflow documentation in industrial and corporate system projects.',
+      ],
+    },
+  },
+  {
+    slug: 'healthcare-service-quality-dashboard',
+    name: 'Healthcare Service Quality Dashboard',
+    title: 'Operational reporting & validation showcase',
+    status: 'published',
+    groups: ['Data Analytics', 'Information Systems'],
+    tags: ['Looker Studio', 'Excel', 'Data Validation'],
+    summary:
+      'Sample-data dashboard showcase reflecting data validation and Looker Studio reporting workflows practiced during my BPJS Kesehatan Palembang internship.',
+    insight:
+      'Accurate regional reporting depends on consistent upstream validation. Combining clear completeness checklists with concise monthly dashboards lets teams resolve gaps early.',
+    year: 2025,
+    period: 'Jun 2025 – Aug 2025',
+    role: 'Intern · Data Validation & Reporting',
+    sampleBadge: 'Sample Data · Confidentiality Safe',
+    media: [
+      {
+        id: 'bpjs-dashboard',
+        src: 'assets/mockups/bpjs-dashboard.svg',
+        alt: 'Interface illustration of a Looker Studio style operational reporting dashboard using sample data',
+        caption: '1. Reporting overview — sample Looker Studio layout',
+        width: 1200,
+        height: 675,
+        type: 'mockup',
+        isDummy: true,
+        badge: 'Sample Data',
+      },
+      {
+        id: 'bpjs-validation',
+        src: 'assets/mockups/bpjs-validation.svg',
+        alt: 'Interface illustration of a data validation checklist table using sample data',
+        caption: '2. Data validation checklist — QA completeness view',
+        width: 1200,
+        height: 675,
+        type: 'mockup',
+        isDummy: true,
+        badge: 'Interface Illustration',
+      },
+      {
+        id: 'bpjs-credentialing',
+        src: 'assets/mockups/bpjs-credentialing.svg',
+        alt: 'Concept preview of a documentation and equipment status tracker template',
+        caption: '3. Documentation tracker template — workflow & equipment status',
+        width: 1200,
+        height: 675,
+        type: 'diagram',
+        isDummy: true,
+        badge: 'Concept Preview',
+      },
+    ],
+    links: [],
+    caseStudy: {
+      context:
+        'Reflects operational reporting patterns practiced during my Jun–Aug 2025 internship at BPJS Kesehatan, Palembang Branch Office, presented purely through sample data.',
+      problemStatement:
+        'Regional operational reporting requires clean, verified source records before dashboards can be relied on for monitoring.',
+      objectives: [
+        'Validate healthcare facility records accurately in Excel and internal systems.',
+        'Maintain accessible reporting dashboards and visualizations in Looker Studio.',
+        'Document procedures, workflows, and equipment status systematically.',
+      ],
+      myRole:
+        'Validated records in Excel and internal tools, maintained Looker Studio dashboards, managed digital/physical archives, and documented procedures during hospital credentialing visits.',
+      teamBoundary:
+        'Confidentiality safe: zero real healthcare facilities, patient identities, internal KPIs, or agency screenshots appear here.',
+      keyFeatures: [
+        'Upstream format, duplicate, and completeness validation checklist.',
+        'Clean monthly dashboard layout separating KPI overview from exception review.',
+        'Structured visit and equipment status documentation flow.',
+      ],
+      decisions: [
+        'Use exclusively sample data and generic templates to protect confidentiality.',
+        'Highlight data validation steps ahead of reporting visualizations.',
+      ],
+      systemFlow: [
+        'Source records undergo format, duplicate, and completeness validation in Excel.',
+        'Validated summaries feed periodic dashboards in Looker Studio.',
+        'Supporting archives track procedures and equipment status.',
+      ],
+      techChoices: [
+        { name: 'Looker Studio', reason: 'Accessible cloud dashboards for clear stakeholder reporting.' },
+        { name: 'Excel', reason: 'Practical spreadsheet auditing, cleanup, and reconciliation.' },
+      ],
+      testEvidence: [
+        'Three confidentiality-safe illustrations demonstrate dashboard layout, validation checks, and documentation templates.',
+      ],
+      results:
+        'Demonstrated repeatable habits in record accuracy, reporting clarity, and operational documentation.',
+      limitations: [
+        'Real internship figures and dashboards remain confidential and cannot be published.',
+      ],
+      nextSteps: [
+        'Expand reporting skills into Power BI and Tableau dashboards for industrial operations.',
+      ],
+    },
+  },
+  {
+    slug: 'mount-dempo-terrain',
+    name: 'Mount Dempo 3D Terrain Analysis',
+    title: 'Conceptual 3D relief & spatial analysis',
+    status: 'published',
+    groups: ['Geospatial Analysis', 'Data Analytics'],
+    tags: ['QGIS', 'DEMNAS', 'Spatial Analysis'],
+    summary:
+      'Exploratory terrain visualization study of Mount Dempo illustrating 1.35× vertical exaggeration, elevation bands, contours, and slope grids.',
+    insight:
+      'Elevation models often appear flat at true scale, yet exaggerated relief can mislead readers if unlabeled. Always stating vertical exaggeration (1.35×) keeps spatial interpretation honest.',
+    year: 2025,
+    role: 'GIS Visualization Study',
+    sampleBadge: 'Concept Preview · Not Official Hazard Map',
+    media: [
+      {
+        id: 'dempo-3d',
+        src: 'assets/mockups/dempo-3d.svg',
+        alt: 'Concept preview of 3D terrain wireframe relief labeled with 1.35x vertical exaggeration',
+        caption: '1. Conceptual 3D terrain — 1.35× vertical exaggeration labeled',
+        width: 1200,
+        height: 675,
+        type: 'diagram',
+        isDummy: true,
+        badge: 'Concept Preview',
+      },
+      {
+        id: 'dempo-elevation',
+        src: 'assets/mockups/dempo-elevation.svg',
+        alt: 'Concept preview of hypsometric elevation map and transect profile',
+        caption: '2. Elevation map — illustrative hypsometric ramp & profile',
+        width: 1200,
+        height: 675,
+        type: 'diagram',
+        isDummy: true,
+        badge: 'Concept Preview',
+      },
+      {
+        id: 'dempo-contour',
+        src: 'assets/mockups/dempo-contour.svg',
+        alt: 'Concept preview of contour isolines with north arrow and scale bar',
+        caption: '3. Contour visualization — stylized ridge isoline study',
+        width: 1200,
+        height: 675,
+        type: 'diagram',
+        isDummy: true,
+        badge: 'Concept Preview',
+      },
+      {
+        id: 'dempo-spatial',
+        src: 'assets/mockups/dempo-spatial.svg',
+        alt: 'Concept preview of spatial slope classification grid',
+        caption: '4. Spatial analysis — illustrative slope classification grid',
+        width: 1200,
+        height: 675,
+        type: 'diagram',
+        isDummy: true,
+        badge: 'Concept Preview',
+      },
+    ],
+    links: [],
+    caseStudy: {
+      context:
+        'An exploratory geospatial study documenting how elevation data can be visualized in QGIS for clearer terrain comprehension.',
+      problemStatement:
+        'Flat 2D elevation rasters can be difficult for non-specialists to interpret without perspective relief, contours, and slope classification.',
+      objectives: [
+        'Explore hypsometric tints, contours, slope classes, and perspective terrain rendering.',
+        'Label vertical exaggeration (1.35×) explicitly so visual drama is never misread as raw scale.',
+      ],
+      myRole: 'Prepared the conceptual visualization documentation and vertical scale notation.',
+      teamBoundary: 'Independent learning study; not affiliated with any geological or disaster agency.',
+      keyFeatures: [
+        'Perspective 3D wireframe concept labeled with 1.35× vertical exaggeration.',
+        'Hypsometric ramp, contour isolines, and slope classification views.',
+      ],
+      decisions: [
+        'Explicitly state 1.35× vertical exaggeration on perspective terrain visuals.',
+        'Clarify that exploratory graphics are not official DEMNAS exports or hazard maps.',
+      ],
+      systemFlow: [
+        'Prepare raster elevation layer and clip to study boundary.',
+        'Generate hypsometric ramp, contour isolines, and slope classes.',
+        'Render perspective view with explicit vertical scale notation.',
+      ],
+      techChoices: [
+        { name: 'QGIS', reason: 'Open-source GIS platform suited for raster styling and spatial analysis.' },
+        { name: 'DEMNAS', reason: 'Regional Indonesian elevation model referenced for study design.' },
+      ],
+      testEvidence: [
+        'Four conceptual GIS illustrations covering 3D relief, elevation, contours, and slope analysis.',
+      ],
+      results:
+        'Clear documentation of terrain visualization practices with transparent methodological disclaimers.',
+      limitations: [
+        'Illustrations shown are stylized concept previews, not official hazard or navigation maps.',
+      ],
+      nextSteps: [
+        'Export high-resolution raster maps directly from archived QGIS project files.',
+      ],
+    },
+  },
+  {
+    slug: 'whisper',
+    name: 'Whisper',
+    title: 'Anonymous notes UX & repository architecture',
+    status: 'draft',
+    groups: ['Web Development', 'Information Systems'],
+    tags: ['React', 'TypeScript', 'Supabase (Planned)'],
+    summary:
+      'Privacy-conscious anonymous note interface architected with a typed repository boundary separating static frontend hosting from future backend integration.',
+    insight:
+      'Separating draft, review, and send — while refusing to fake live delivery on a static host — builds genuine user trust and clean frontend architecture.',
+    year: 2026,
+    role: 'Frontend Architecture & Interaction Design',
+    sampleBadge: 'Concept Preview · In Development',
+    media: [
+      {
+        id: 'whisper-composer',
+        src: 'assets/mockups/whisper-composer.svg',
+        alt: 'Interface illustration of the Whisper anonymous message composer with character counter',
+        caption: '1. Anonymous message composer — memory-only draft',
+        width: 1200,
+        height: 675,
+        type: 'mockup',
+        isDummy: true,
+        badge: 'Interface Illustration',
+      },
+      {
+        id: 'whisper-preview',
+        src: 'assets/mockups/whisper-preview.svg',
+        alt: 'Interface illustration of the message review step before submission',
+        caption: '2. Message preview — edit or proceed before sending',
+        width: 1200,
+        height: 675,
+        type: 'mockup',
+        isDummy: true,
+        badge: 'Interface Illustration',
+      },
+      {
+        id: 'whisper-success',
+        src: 'assets/mockups/whisper-success.svg',
+        alt: 'Concept preview of the Whisper success confirmation state',
+        caption: '3. Success confirmation state (planned backend)',
+        width: 1200,
+        height: 675,
+        type: 'mockup',
+        isDummy: true,
+        badge: 'Concept Preview',
+      },
+      {
+        id: 'whisper-inbox',
+        src: 'assets/mockups/whisper-inbox.svg',
+        alt: 'Interface illustration of the admin inbox dashboard with search and pagination',
+        caption: '4. Admin inbox dashboard — search, read/unread & pagination',
+        width: 1200,
+        height: 675,
+        type: 'mockup',
+        isDummy: true,
+        badge: 'Concept Preview',
+      },
+      {
+        id: 'whisper-error',
+        src: 'assets/mockups/whisper-error.svg',
+        alt: 'Concept preview of error and retry handling preserving user draft text',
+        caption: '5. Error & retry handling — draft preserved safely',
+        width: 1200,
+        height: 675,
+        type: 'mockup',
+        isDummy: true,
+        badge: 'Concept Preview',
+      },
+    ],
+    links: [],
+    caseStudy: {
+      context:
+        'A companion product concept engineered inside the portfolio codebase. On the public GitHub Pages static site, Whisper stays disabled in favor of direct Contact options (Email, Copy Email, LinkedIn, GitHub) until a verified backend is connected.',
+      problemStatement:
+        'Static hosting cannot safely persist anonymous messages or protect an admin inbox without a dedicated backend with server-side validation and RLS.',
+      objectives: [
+        'Keep production deployment 100% honest with zero fake message sending.',
+        'Isolate local development mock repositories behind feature flags and compile-time tree-shaking.',
+      ],
+      myRole:
+        'Designed the `WhisperRepository` TypeScript contract, validation logic, double-submit guard, error/retry states, and feature-flagged static isolation.',
+      teamBoundary: 'Backend integration with Supabase is deferred until staging credentials and RLS policies are provisioned.',
+      keyFeatures: [
+        'Strict character limits (1–1000) and blank rejection.',
+        'Double-submit protection and retry UX preserving drafts in memory.',
+        'Compile-time exclusion of admin routes and synthetic fixtures from production builds.',
+      ],
+      decisions: [
+        'Replace the live Whisper trigger with a direct Contact dialog on static GitHub Pages.',
+        'Exclude all admin demo pages and synthetic inbox fixtures from production bundles.',
+      ],
+      systemFlow: [
+        'User drafts a note in memory → reviews → submits via repository adapter (disabled in public static build).',
+      ],
+      techChoices: [
+        { name: 'React + TypeScript', reason: 'Strict repository contracts simplify future backend integration.' },
+        { name: 'Motion for React', reason: 'Smooth modal and step transitions respecting reduced motion.' },
+      ],
+      testEvidence: [
+        'Automated unit tests verify validation, double-submit locking, error/retry, search, pagination, and production route blocking.',
+      ],
+      results:
+        'Cleanly decoupled architecture ready to connect to a verified Supabase backend whenever desired without reworking the UI.',
+      limitations: [
+        'Not live on the public static portfolio; backend persistence and RLS are not yet deployed.',
+      ],
+      nextSteps: [
+        'Connect Supabase with strict Row Level Security and server-side rate limiting in a separate backend release.',
+      ],
+    },
+  },
+]

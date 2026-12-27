@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 675" width="1200" height="675" role="img" aria-label="ScholarComp · Verification Management Queue">
+  <defs>
+    <linearGradient id="accentGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#818cf8"/>
+      <stop offset="100%" stop-color="#818cf8" stop-opacity="0.65"/>
+    </linearGradient>
+    <pattern id="dotGrid" width="24" height="24" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="1" fill="#263041" opacity="0.55"/>
+    </pattern>
+  </defs>
+  <rect width="1200" height="675" fill="#0d1117"/>
+  <rect width="1200" height="675" fill="url(#dotGrid)"/>
+  <!-- App Window Top Bar -->
+  <rect x="28" y="24" width="1144" height="627" rx="18" fill="#151b23" stroke="#263041" stroke-width="1.5"/>
+  <rect x="28" y="24" width="1144" height="54" rx="18" fill="#1e2633"/>
+  <rect x="28" y="60" width="1144" height="18" fill="#1e2633"/>
+  <line x1="28" y1="78" x2="1172" y2="78" stroke="#263041" stroke-width="1"/>
+  <circle cx="58" cy="51" r="6" fill="#f87171"/>
+  <circle cx="80" cy="51" r="6" fill="#fbbf24"/>
+  <circle cx="102" cy="51" r="6" fill="#34d399"/>
+  <text x="128" y="56" font-family="Inter, 'Geist Variable', system-ui, -apple-system, sans-serif" font-size="16" font-weight="600" fill="#f1f5f9">ScholarComp · Verification Management Queue</text>
+  <text x="128" y="114" font-family="Inter, 'Geist Variable', system-ui, -apple-system, sans-serif" font-size="14" fill="#94a3b8">Dedicated moderator screen for reviewing submitted opportunities before publication</text>
+  <rect x="944" y="38" width="206" height="26" rx="13" fill="#818cf8" fill-opacity="0.14" stroke="#818cf8" stroke-opacity="0.45"/>
+  <text x="1047" y="56" text-anchor="middle" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11" font-weight="600" fill="#818cf8">SYNTHETIC MOCKUP</text>
+  <g transform="translate(0, 0)">
+    
+    <rect x="56" y="138" width="1088" height="462" rx="12" fill="#0f151e" stroke="#263041"/>
+    <text x="84" y="178" font-family="Inter, 'Geist Variable', system-ui, -apple-system, sans-serif" font-size="16" font-weight="600" fill="#f1f5f9">Pending Verification Queue (Dummy Items)</text>
+    <g transform="translate(84, 204)">
+      <rect width="1032" height="106" rx="12" fill="#17202f" stroke="#334155"/>
+      <text x="24" y="38" font-family="Inter, 'Geist Variable', system-ui, -apple-system, sans-serif" font-size="16" font-weight="600" fill="#f8fafc">Submission #SUB-01 · Sample Innovation Grant</text>
+      <text x="24" y="66" font-family="Inter, 'Geist Variable', system-ui, -apple-system, sans-serif" font-size="13" fill="#94a3b8">Submitted by mock contributor · Missing organizer link check pending</text>
+      <rect x="758" y="30" width="120" height="44" rx="9" fill="#065f46"/><text x="818" y="57" text-anchor="middle" font-family="Inter, 'Geist Variable', system-ui, -apple-system, sans-serif" font-size="13" font-weight="600" fill="#d1fae5">Approve</text>
+      <rect x="890" y="30" width="120" height="44" rx="9" fill="#7c2d12"/><text x="950" y="57" text-anchor="middle" font-family="Inter, 'Geist Variable', system-ui, -apple-system, sans-serif" font-size="13" font-weight="600" fill="#ffedd5">Return</text>
+
+      <rect y="124" width="1032" height="106" rx="12" fill="#17202f" stroke="#334155"/>
+      <text x="24" y="162" font-family="Inter, 'Geist Variable', system-ui, -apple-system, sans-serif" font-size="16" font-weight="600" fill="#f8fafc">Submission #SUB-02 · Dummy Hackathon Track</text>
+      <text x="24" y="190" font-family="Inter, 'Geist Variable', system-ui, -apple-system, sans-serif" font-size="13" fill="#94a3b8">All required fields present · Ready for verification sign-off</text>
+      <rect x="758" y="154" width="120" height="44" rx="9" fill="#065f46"/><text x="818" y="181" text-anchor="middle" font-family="Inter, 'Geist Variable', system-ui, -apple-system, sans-serif" font-size="13" font-weight="600" fill="#d1fae5">Approve</text>
+      <rect x="890" y="154" width="120" height="44" rx="9" fill="#7c2d12"/><text x="950" y="181" text-anchor="middle" font-family="Inter, 'Geist Variable', system-ui, -apple-system, sans-serif" font-size="13" font-weight="600" fill="#ffedd5">Return</text>
+    </g>
+    <text x="84" y="564" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace" font-size="12" fill="#94a3b8">Note: Exact black-box test pass counts are omitted until verified against the final academic report.</text>
+    
+  </g>
+  <text x="58" y="634" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11" fill="#94a3b8" opacity="0.85">Fahri Studio · Illustrative Preview · Not Real Production Records</text>
+  <text x="1142" y="634" text-anchor="end" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11" fill="#94a3b8" opacity="0.85">1200 × 675</text>
+</svg>

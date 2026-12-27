@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 675" width="1200" height="675" role="img" aria-label="Employee Management · Analytics &amp; Reporting">
+  <defs>
+    <linearGradient id="accentGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#38bdf8"/>
+      <stop offset="100%" stop-color="#38bdf8" stop-opacity="0.65"/>
+    </linearGradient>
+    <pattern id="dotGrid" width="24" height="24" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="1" fill="#263041" opacity="0.55"/>
+    </pattern>
+  </defs>
+  <rect width="1200" height="675" fill="#0d1117"/>
+  <rect width="1200" height="675" fill="url(#dotGrid)"/>
+  <!-- App Window Top Bar -->
+  <rect x="28" y="24" width="1144" height="627" rx="18" fill="#151b23" stroke="#263041" stroke-width="1.5"/>
+  <rect x="28" y="24" width="1144" height="54" rx="18" fill="#1e2633"/>
+  <rect x="28" y="60" width="1144" height="18" fill="#1e2633"/>
+  <line x1="28" y1="78" x2="1172" y2="78" stroke="#263041" stroke-width="1"/>
+  <circle cx="58" cy="51" r="6" fill="#f87171"/>
+  <circle cx="80" cy="51" r="6" fill="#fbbf24"/>
+  <circle cx="102" cy="51" r="6" fill="#34d399"/>
+  <text x="128" y="56" font-family="Inter, 'Geist Variable', system-ui, -apple-system, sans-serif" font-size="16" font-weight="600" fill="#f1f5f9">Employee Management · Analytics &amp; Reporting</text>
+  <text x="128" y="114" font-family="Inter, 'Geist Variable', system-ui, -apple-system, sans-serif" font-size="14" fill="#94a3b8">Department ratios, retention trend, and downloadable CSV/Excel report builder (synthetic)</text>
+  <rect x="944" y="38" width="206" height="26" rx="13" fill="#38bdf8" fill-opacity="0.14" stroke="#38bdf8" stroke-opacity="0.45"/>
+  <text x="1047" y="56" text-anchor="middle" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11" font-weight="600" fill="#38bdf8">SYNTHETIC MOCKUP</text>
+  <g transform="translate(0, 0)">
+    
+    <rect x="56" y="138" width="668" height="320" rx="12" fill="#0f151e" stroke="#263041"/>
+    <text x="82" y="174" font-family="Inter, 'Geist Variable', system-ui, -apple-system, sans-serif" font-size="16" font-weight="600" fill="#f1f5f9">Monthly Active Headcount Trend (Synthetic)</text>
+    <polyline points="96,388 186,368 276,374 366,336 456,312 546,294 636,272 686,258" fill="none" stroke="#38bdf8" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+    <polygon points="96,388 186,368 276,374 366,336 456,312 546,294 636,272 686,258 686,418 96,418" fill="#38bdf8" fill-opacity="0.14"/>
+    <line x1="82" y1="418" x2="696" y2="418" stroke="#334155"/>
+    <rect x="744" y="138" width="400" height="320" rx="12" fill="#0f151e" stroke="#263041"/>
+    <text x="772" y="174" font-family="Inter, 'Geist Variable', system-ui, -apple-system, sans-serif" font-size="16" font-weight="600" fill="#f1f5f9">Contract Type Mix</text>
+    <circle cx="944" cy="306" r="96" fill="none" stroke="#1e293b" stroke-width="32"/>
+    <circle cx="944" cy="306" r="96" fill="none" stroke="#38bdf8" stroke-width="32" stroke-dasharray="330 603" stroke-linecap="butt" transform="rotate(-90 944 306)"/>
+    <circle cx="944" cy="306" r="96" fill="none" stroke="#34d399" stroke-width="32" stroke-dasharray="170 603" stroke-dashoffset="-330" transform="rotate(-90 944 306)"/>
+    <circle cx="944" cy="306" r="96" fill="none" stroke="#fbbf24" stroke-width="32" stroke-dasharray="103 603" stroke-dashoffset="-500" transform="rotate(-90 944 306)"/>
+    <text x="944" y="313" text-anchor="middle" font-family="Inter, 'Geist Variable', system-ui, -apple-system, sans-serif" font-size="22" font-weight="700" fill="#f8fafc">89</text>
+    <rect x="56" y="478" width="1088" height="122" rx="12" fill="#0f151e" stroke="#263041"/>
+    <text x="84" y="516" font-family="Inter, 'Geist Variable', system-ui, -apple-system, sans-serif" font-size="16" font-weight="600" fill="#f1f5f9">Export &amp; Batch Import Pipeline</text>
+    <rect x="84" y="534" width="210" height="44" rx="10" fill="#1e293b"/><text x="189" y="561" text-anchor="middle" font-family="Inter, 'Geist Variable', system-ui, -apple-system, sans-serif" font-size="13" fill="#e2e8f0">Export CSV Report</text>
+    <rect x="312" y="534" width="210" height="44" rx="10" fill="#1e293b"/><text x="417" y="561" text-anchor="middle" font-family="Inter, 'Geist Variable', system-ui, -apple-system, sans-serif" font-size="13" fill="#e2e8f0">Export Excel Summary</text>
+    <rect x="540" y="534" width="240" height="44" rx="10" fill="#38bdf8" fill-opacity="0.18" stroke="#38bdf8"/><text x="660" y="561" text-anchor="middle" font-family="Inter, 'Geist Variable', system-ui, -apple-system, sans-serif" font-size="13" font-weight="600" fill="#38bdf8">Validate &amp; Import Excel</text>
+    
+  </g>
+  <text x="58" y="634" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11" fill="#94a3b8" opacity="0.85">Fahri Studio · Illustrative Preview · Not Real Production Records</text>
+  <text x="1142" y="634" text-anchor="end" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11" fill="#94a3b8" opacity="0.85">1200 × 675</text>
+</svg>

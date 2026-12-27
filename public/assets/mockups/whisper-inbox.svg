@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 675" width="1200" height="675" role="img" aria-label="Whisper · Admin Inbox Dashboard (Demo)">
+  <defs>
+    <linearGradient id="accentGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#70baff"/>
+      <stop offset="100%" stop-color="#70baff" stop-opacity="0.65"/>
+    </linearGradient>
+    <pattern id="dotGrid" width="24" height="24" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="1" fill="#263041" opacity="0.55"/>
+    </pattern>
+  </defs>
+  <rect width="1200" height="675" fill="#0d1117"/>
+  <rect width="1200" height="675" fill="url(#dotGrid)"/>
+  <!-- App Window Top Bar -->
+  <rect x="28" y="24" width="1144" height="627" rx="18" fill="#151b23" stroke="#263041" stroke-width="1.5"/>
+  <rect x="28" y="24" width="1144" height="54" rx="18" fill="#1e2633"/>
+  <rect x="28" y="60" width="1144" height="18" fill="#1e2633"/>
+  <line x1="28" y1="78" x2="1172" y2="78" stroke="#263041" stroke-width="1"/>
+  <circle cx="58" cy="51" r="6" fill="#f87171"/>
+  <circle cx="80" cy="51" r="6" fill="#fbbf24"/>
+  <circle cx="102" cy="51" r="6" fill="#34d399"/>
+  <text x="128" y="56" font-family="Inter, 'Geist Variable', system-ui, -apple-system, sans-serif" font-size="16" font-weight="600" fill="#f1f5f9">Whisper · Admin Inbox Dashboard (Demo)</text>
+  <text x="128" y="114" font-family="Inter, 'Geist Variable', system-ui, -apple-system, sans-serif" font-size="14" fill="#94a3b8">Isolated synthetic inbox with search, read/unread stats, pagination, and content manager</text>
+  <rect x="944" y="38" width="206" height="26" rx="13" fill="#70baff" fill-opacity="0.14" stroke="#70baff" stroke-opacity="0.45"/>
+  <text x="1047" y="56" text-anchor="middle" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11" font-weight="600" fill="#70baff">ADMIN DEMO · SYNTHETIC</text>
+  <g transform="translate(0, 0)">
+    
+    <g transform="translate(56, 138)">
+      <rect width="256" height="96" rx="12" fill="#0f151e" stroke="#263041"/><text x="20" y="30" font-family="Inter, 'Geist Variable', system-ui, -apple-system, sans-serif" font-size="12" fill="#94a3b8">Total Messages</text><text x="20" y="74" font-family="Inter, 'Geist Variable', system-ui, -apple-system, sans-serif" font-size="32" font-weight="700" fill="#f8fafc">7</text>
+      <rect x="276" width="256" height="96" rx="12" fill="#0f151e" stroke="#263041"/><text x="296" y="30" font-family="Inter, 'Geist Variable', system-ui, -apple-system, sans-serif" font-size="12" fill="#94a3b8">Unread</text><text x="296" y="74" font-family="Inter, 'Geist Variable', system-ui, -apple-system, sans-serif" font-size="32" font-weight="700" fill="#fbbf24">4</text>
+      <rect x="552" width="256" height="96" rx="12" fill="#0f151e" stroke="#263041"/><text x="572" y="30" font-family="Inter, 'Geist Variable', system-ui, -apple-system, sans-serif" font-size="12" fill="#94a3b8">Read</text><text x="572" y="74" font-family="Inter, 'Geist Variable', system-ui, -apple-system, sans-serif" font-size="32" font-weight="700" fill="#34d399">3</text>
+      <rect x="828" width="260" height="96" rx="12" fill="#0f151e" stroke="#263041"/><text x="848" y="30" font-family="Inter, 'Geist Variable', system-ui, -apple-system, sans-serif" font-size="12" fill="#94a3b8">Backend Mode</text><text x="848" y="68" font-family="Inter, 'Geist Variable', system-ui, -apple-system, sans-serif" font-size="22" font-weight="700" fill="#70baff">Mock Demo</text>
+    </g>
+    <rect x="56" y="256" width="1088" height="340" rx="12" fill="#0f151e" stroke="#263041"/>
+    <rect x="84" y="280" width="420" height="40" rx="9" fill="#17202f"/><text x="104" y="306" font-family="Inter, 'Geist Variable', system-ui, -apple-system, sans-serif" font-size="13" fill="#64748b">Search synthetic messages...</text>
+    <rect x="84" y="340" width="1032" height="66" rx="10" fill="#17202f" stroke="#70baff"/><text x="112" y="378" font-family="Inter, 'Geist Variable', system-ui, -apple-system, sans-serif" font-size="14" fill="#f1f5f9">Synthetic note · Curious about the HR exit-date validation rule</text><text x="1000" y="378" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace" font-size="12" fill="#fbbf24">Unread</text>
+    <rect x="84" y="422" width="1032" height="66" rx="10" fill="#17202f"/><text x="112" y="460" font-family="Inter, 'Geist Variable', system-ui, -apple-system, sans-serif" font-size="14" fill="#cbd5e1">Synthetic note · Clean dark/light toggle and calm typography</text><text x="1000" y="460" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace" font-size="12" fill="#34d399">Read</text>
+    <rect x="84" y="504" width="1032" height="66" rx="10" fill="#17202f"/><text x="112" y="542" font-family="Inter, 'Geist Variable', system-ui, -apple-system, sans-serif" font-size="14" fill="#cbd5e1">Synthetic note · Trigger-based overlap checks are practical</text><text x="1000" y="542" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace" font-size="12" fill="#34d399">Read</text>
+    
+  </g>
+  <text x="58" y="634" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11" fill="#94a3b8" opacity="0.85">Fahri Studio · Illustrative Preview · Not Real Production Records</text>
+  <text x="1142" y="634" text-anchor="end" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11" fill="#94a3b8" opacity="0.85">1200 × 675</text>
+</svg>

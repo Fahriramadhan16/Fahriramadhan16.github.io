@@ -1,0 +1,16 @@
+node_modules/
+dist/
+dist-public/
+dist-review/
+preview.html
+preview-public.html
+private-input/
+.env
+.env.*
+!.env.example
+*.log
+.DS_Store
+coverage/
+.playwright/
+test-results/
+scripts/__pycache__/

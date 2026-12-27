@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 675" width="1200" height="675" role="img" aria-label="Service Quality Dashboard · Simulated Looker Studio Layout">
+  <defs>
+    <linearGradient id="accentGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#22c55e"/>
+      <stop offset="100%" stop-color="#22c55e" stop-opacity="0.65"/>
+    </linearGradient>
+    <pattern id="dotGrid" width="24" height="24" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="1" fill="#263041" opacity="0.55"/>
+    </pattern>
+  </defs>
+  <rect width="1200" height="675" fill="#0d1117"/>
+  <rect width="1200" height="675" fill="url(#dotGrid)"/>
+  <!-- App Window Top Bar -->
+  <rect x="28" y="24" width="1144" height="627" rx="18" fill="#151b23" stroke="#263041" stroke-width="1.5"/>
+  <rect x="28" y="24" width="1144" height="54" rx="18" fill="#1e2633"/>
+  <rect x="28" y="60" width="1144" height="18" fill="#1e2633"/>
+  <line x1="28" y1="78" x2="1172" y2="78" stroke="#263041" stroke-width="1"/>
+  <circle cx="58" cy="51" r="6" fill="#f87171"/>
+  <circle cx="80" cy="51" r="6" fill="#fbbf24"/>
+  <circle cx="102" cy="51" r="6" fill="#34d399"/>
+  <text x="128" y="56" font-family="Inter, 'Geist Variable', system-ui, -apple-system, sans-serif" font-size="16" font-weight="600" fill="#f1f5f9">Service Quality Dashboard · Simulated Looker Studio Layout</text>
+  <text x="128" y="114" font-family="Inter, 'Geist Variable', system-ui, -apple-system, sans-serif" font-size="14" fill="#94a3b8">100% synthetic demonstration inspired by internship reporting patterns · ZERO real BPJS data</text>
+  <rect x="944" y="38" width="206" height="26" rx="13" fill="#22c55e" fill-opacity="0.14" stroke="#22c55e" stroke-opacity="0.45"/>
+  <text x="1047" y="56" text-anchor="middle" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11" font-weight="600" fill="#22c55e">SYNTHETIC SIMULATION</text>
+  <g transform="translate(0, 0)">
+    
+    <g transform="translate(56, 138)">
+      <rect width="256" height="106" rx="12" fill="#0f151e" stroke="#263041"/><text x="20" y="32" font-family="Inter, 'Geist Variable', system-ui, -apple-system, sans-serif" font-size="12" fill="#94a3b8">Records Reviewed (Sim)</text><text x="20" y="78" font-family="Inter, 'Geist Variable', system-ui, -apple-system, sans-serif" font-size="34" font-weight="700" fill="#f8fafc">100%</text>
+      <rect x="276" width="256" height="106" rx="12" fill="#0f151e" stroke="#263041"/><text x="296" y="32" font-family="Inter, 'Geist Variable', system-ui, -apple-system, sans-serif" font-size="12" fill="#94a3b8">Validation Checks (Sim)</text><text x="296" y="78" font-family="Inter, 'Geist Variable', system-ui, -apple-system, sans-serif" font-size="34" font-weight="700" fill="#22c55e">OK</text>
+      <rect x="552" width="256" height="106" rx="12" fill="#0f151e" stroke="#263041"/><text x="572" y="32" font-family="Inter, 'Geist Variable', system-ui, -apple-system, sans-serif" font-size="12" fill="#94a3b8">Reporting Cycle</text><text x="572" y="74" font-family="Inter, 'Geist Variable', system-ui, -apple-system, sans-serif" font-size="28" font-weight="700" fill="#38bdf8">Monthly</text>
+      <rect x="828" width="260" height="106" rx="12" fill="#0f151e" stroke="#263041"/><text x="848" y="32" font-family="Inter, 'Geist Variable', system-ui, -apple-system, sans-serif" font-size="12" fill="#94a3b8">Data Status</text><text x="848" y="74" font-family="Inter, 'Geist Variable', system-ui, -apple-system, sans-serif" font-size="24" font-weight="700" fill="#fbbf24">Simulated</text>
+    </g>
+    <rect x="56" y="264" width="668" height="334" rx="12" fill="#0f151e" stroke="#263041"/>
+    <text x="82" y="302" font-family="Inter, 'Geist Variable', system-ui, -apple-system, sans-serif" font-size="16" font-weight="600" fill="#f1f5f9">Regional Reporting Completeness (Dummy Trend)</text>
+    <polyline points="94,504 188,468 282,452 376,416 470,404 564,376 664,352" fill="none" stroke="#22c55e" stroke-width="4" stroke-linecap="round"/>
+    <line x1="86" y1="538" x2="690" y2="538" stroke="#334155"/>
+    <rect x="744" y="264" width="400" height="334" rx="12" fill="#0f151e" stroke="#263041"/>
+    <text x="770" y="302" font-family="Inter, 'Geist Variable', system-ui, -apple-system, sans-serif" font-size="16" font-weight="600" fill="#f1f5f9">Documentation Scope</text>
+    <text x="770" y="346" font-family="Inter, 'Geist Variable', system-ui, -apple-system, sans-serif" font-size="14" fill="#cbd5e1">• Facility record validation (Excel)</text>
+    <text x="770" y="384" font-family="Inter, 'Geist Variable', system-ui, -apple-system, sans-serif" font-size="14" fill="#cbd5e1">• Looker Studio dashboards</text>
+    <text x="770" y="422" font-family="Inter, 'Geist Variable', system-ui, -apple-system, sans-serif" font-size="14" fill="#cbd5e1">• Administrative archives</text>
+    <text x="770" y="460" font-family="Inter, 'Geist Variable', system-ui, -apple-system, sans-serif" font-size="14" fill="#cbd5e1">• Credentialing workflow notes</text>
+    <rect x="770" y="498" width="346" height="68" rx="10" fill="#1e293b"/>
+    <text x="790" y="528" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11" fill="#fde68a">CONFIDENTIALITY NOTICE</text>
+    <text x="790" y="548" font-family="Inter, 'Geist Variable', system-ui, -apple-system, sans-serif" font-size="11" fill="#cbd5e1">Zero internal data or patient info shown.</text>
+    
+  </g>
+  <text x="58" y="634" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11" fill="#94a3b8" opacity="0.85">Fahri Studio · Illustrative Preview · Not Real Production Records</text>
+  <text x="1142" y="634" text-anchor="end" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11" fill="#94a3b8" opacity="0.85">1200 × 675</text>
+</svg>

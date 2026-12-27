@@ -1,0 +1,80 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 675" width="1200" height="675" role="img" aria-label="Industrial Workforce SQL · Conceptual ERD (9 Tables)">
+  <defs>
+    <linearGradient id="accentGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#34d399"/>
+      <stop offset="100%" stop-color="#34d399" stop-opacity="0.65"/>
+    </linearGradient>
+    <pattern id="dotGrid" width="24" height="24" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="1" fill="#263041" opacity="0.55"/>
+    </pattern>
+  </defs>
+  <rect width="1200" height="675" fill="#0d1117"/>
+  <rect width="1200" height="675" fill="url(#dotGrid)"/>
+  <!-- App Window Top Bar -->
+  <rect x="28" y="24" width="1144" height="627" rx="18" fill="#151b23" stroke="#263041" stroke-width="1.5"/>
+  <rect x="28" y="24" width="1144" height="54" rx="18" fill="#1e2633"/>
+  <rect x="28" y="60" width="1144" height="18" fill="#1e2633"/>
+  <line x1="28" y1="78" x2="1172" y2="78" stroke="#263041" stroke-width="1"/>
+  <circle cx="58" cy="51" r="6" fill="#f87171"/>
+  <circle cx="80" cy="51" r="6" fill="#fbbf24"/>
+  <circle cx="102" cy="51" r="6" fill="#34d399"/>
+  <text x="128" y="56" font-family="Inter, 'Geist Variable', system-ui, -apple-system, sans-serif" font-size="16" font-weight="600" fill="#f1f5f9">Industrial Workforce SQL · Conceptual ERD (9 Tables)</text>
+  <text x="128" y="114" font-family="Inter, 'Geist Variable', system-ui, -apple-system, sans-serif" font-size="14" fill="#94a3b8">CS50 SQL relational schema · 9 tables, 4 views, 5 explicit indexes, 2 triggers</text>
+  <rect x="944" y="38" width="206" height="26" rx="13" fill="#34d399" fill-opacity="0.14" stroke="#34d399" stroke-opacity="0.45"/>
+  <text x="1047" y="56" text-anchor="middle" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11" font-weight="600" fill="#34d399">SYNTHETIC MOCKUP</text>
+  <g transform="translate(0, 0)">
+    
+    <!-- Connectors -->
+    <g stroke="#34d399" stroke-width="2" stroke-opacity="0.55" fill="none">
+      <path d="M 300 220 L 380 220"/>
+      <path d="M 600 220 L 680 220"/>
+      <path d="M 900 220 L 940 220 L 940 385 L 900 385"/>
+      <path d="M 490 296 L 490 340"/>
+      <path d="M 200 296 L 200 340"/>
+      <path d="M 490 472 L 490 500 L 200 500 L 200 472"/>
+      <path d="M 790 296 L 790 340"/>
+      <path d="M 600 406 L 680 406"/>
+    </g>
+    <!-- Row 1 -->
+    <g font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace" font-size="12">
+      <rect x="76" y="148" width="224" height="148" rx="10" fill="#0f151e" stroke="#34d399"/>
+      <rect x="76" y="148" width="224" height="32" rx="10" fill="#064e3b"/><text x="92" y="169" fill="#6ee7b7" font-weight="700">departments</text>
+      <text x="92" y="202" fill="#e2e8f0">PK id</text><text x="92" y="226" fill="#94a3b8">name (UNIQUE)</text><text x="92" y="250" fill="#94a3b8">cost_center</text>
+
+      <rect x="380" y="148" width="220" height="148" rx="10" fill="#0f151e" stroke="#34d399"/>
+      <rect x="380" y="148" width="220" height="32" rx="10" fill="#064e3b"/><text x="396" y="169" fill="#6ee7b7" font-weight="700">employees</text>
+      <text x="396" y="202" fill="#e2e8f0">PK id</text><text x="396" y="226" fill="#94a3b8">FK department_id</text><text x="396" y="250" fill="#94a3b8">full_name, status</text><text x="396" y="274" fill="#94a3b8">hire_date, exit_date</text>
+
+      <rect x="680" y="148" width="220" height="148" rx="10" fill="#0f151e" stroke="#38bdf8"/>
+      <rect x="680" y="148" width="220" height="32" rx="10" fill="#0c4a6e"/><text x="696" y="169" fill="#7dd3fc" font-weight="700">contracts</text>
+      <text x="696" y="202" fill="#e2e8f0">PK id</text><text x="696" y="226" fill="#94a3b8">FK employee_id</text><text x="696" y="250" fill="#94a3b8">start_date, end_date</text><text x="696" y="274" fill="#94a3b8">contract_type</text>
+
+      <rect x="946" y="148" width="186" height="148" rx="10" fill="#0f151e" stroke="#fbbf24"/>
+      <rect x="946" y="148" width="186" height="32" rx="10" fill="#78350f"/><text x="962" y="169" fill="#fde68a" font-weight="700">sites &amp; shifts</text>
+      <text x="962" y="202" fill="#e2e8f0">sites (PK id)</text><text x="962" y="226" fill="#e2e8f0">shifts (PK id)</text><text x="962" y="250" fill="#94a3b8">start_time</text><text x="962" y="274" fill="#94a3b8">end_time</text>
+
+      <!-- Row 2 -->
+      <rect x="76" y="340" width="224" height="132" rx="10" fill="#0f151e" stroke="#94a3b8"/>
+      <rect x="76" y="340" width="224" height="32" rx="10" fill="#1e293b"/><text x="92" y="361" fill="#e2e8f0" font-weight="700">leave_requests</text>
+      <text x="92" y="394" fill="#e2e8f0">PK id · FK emp_id</text><text x="92" y="418" fill="#94a3b8">start_date, end_date</text><text x="92" y="442" fill="#94a3b8">approval_status</text>
+
+      <rect x="380" y="340" width="220" height="132" rx="10" fill="#0f151e" stroke="#f87171"/>
+      <rect x="380" y="340" width="220" height="32" rx="10" fill="#7f1d1d"/><text x="396" y="361" fill="#fca5a5" font-weight="700">assignments ⚡</text>
+      <text x="396" y="394" fill="#e2e8f0">PK id · FK emp/site</text><text x="396" y="418" fill="#94a3b8">FK shift_id</text><text x="396" y="442" fill="#fca5a5">2 overlap triggers</text>
+
+      <rect x="680" y="340" width="220" height="132" rx="10" fill="#0f151e" stroke="#34d399"/>
+      <rect x="680" y="340" width="220" height="32" rx="10" fill="#064e3b"/><text x="696" y="361" fill="#6ee7b7" font-weight="700">attendance</text>
+      <text x="696" y="394" fill="#e2e8f0">PK id · FK emp_id</text><text x="696" y="418" fill="#94a3b8">work_date, state</text><text x="696" y="442" fill="#34d399">140 synthetic rows</text>
+
+      <rect x="946" y="340" width="186" height="132" rx="10" fill="#0f151e" stroke="#818cf8"/>
+      <rect x="946" y="340" width="186" height="32" rx="10" fill="#312e81"/><text x="962" y="361" fill="#c7d2fe" font-weight="700">audit_log</text>
+      <text x="962" y="394" fill="#e2e8f0">PK id</text><text x="962" y="418" fill="#94a3b8">table_name</text><text x="962" y="442" fill="#94a3b8">changed_at</text>
+    </g>
+    <rect x="76" y="520" width="1056" height="72" rx="10" fill="#17202f"/>
+    <text x="102" y="551" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace" font-size="13" fill="#6ee7b7">CONCEPTUAL ERD · Based on CS50 SQL documented counts: 9 tables · 4 views · 5 explicit indexes · 2 triggers</text>
+    <text x="102" y="575" font-family="Inter, 'Geist Variable', system-ui, -apple-system, sans-serif" font-size="12" fill="#94a3b8">Exact column names shown are conceptual illustrations awaiting export from the original SQL schema file.</text>
+    
+  </g>
+  <text x="58" y="634" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11" fill="#94a3b8" opacity="0.85">Fahri Studio · Illustrative Preview · Not Real Production Records</text>
+  <text x="1142" y="634" text-anchor="end" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11" fill="#94a3b8" opacity="0.85">1200 × 675</text>
+</svg>

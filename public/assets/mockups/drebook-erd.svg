@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 675" width="1200" height="675" role="img" aria-label="D-Rebook · Conceptual System &amp; ERD Outline">
+  <defs>
+    <linearGradient id="accentGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0ea5e9"/>
+      <stop offset="100%" stop-color="#0ea5e9" stop-opacity="0.65"/>
+    </linearGradient>
+    <pattern id="dotGrid" width="24" height="24" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="1" fill="#263041" opacity="0.55"/>
+    </pattern>
+  </defs>
+  <rect width="1200" height="675" fill="#0d1117"/>
+  <rect width="1200" height="675" fill="url(#dotGrid)"/>
+  <!-- App Window Top Bar -->
+  <rect x="28" y="24" width="1144" height="627" rx="18" fill="#151b23" stroke="#263041" stroke-width="1.5"/>
+  <rect x="28" y="24" width="1144" height="54" rx="18" fill="#1e2633"/>
+  <rect x="28" y="60" width="1144" height="18" fill="#1e2633"/>
+  <line x1="28" y1="78" x2="1172" y2="78" stroke="#263041" stroke-width="1"/>
+  <circle cx="58" cy="51" r="6" fill="#f87171"/>
+  <circle cx="80" cy="51" r="6" fill="#fbbf24"/>
+  <circle cx="102" cy="51" r="6" fill="#34d399"/>
+  <text x="128" y="56" font-family="Inter, 'Geist Variable', system-ui, -apple-system, sans-serif" font-size="16" font-weight="600" fill="#f1f5f9">D-Rebook · Conceptual System &amp; ERD Outline</text>
+  <text x="128" y="114" font-family="Inter, 'Geist Variable', system-ui, -apple-system, sans-serif" font-size="14" fill="#94a3b8">Team analysis artifacts: flowcharts, database design, ERD, and UI/UX prototypes</text>
+  <rect x="944" y="38" width="206" height="26" rx="13" fill="#0ea5e9" fill-opacity="0.14" stroke="#0ea5e9" stroke-opacity="0.45"/>
+  <text x="1047" y="56" text-anchor="middle" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11" font-weight="600" fill="#0ea5e9">CONCEPTUAL ARCHITECTURE</text>
+  <g transform="translate(0, 0)">
+    
+    <rect x="56" y="156" width="1088" height="432" rx="12" fill="#0f151e" stroke="#263041"/>
+    <g font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace" font-size="13">
+      <rect x="112" y="228" width="220" height="140" rx="10" fill="#17202f" stroke="#0ea5e9"/><text x="136" y="264" fill="#7dd3fc" font-weight="700">users (roles)</text><text x="136" y="300" fill="#cbd5e1">PK id</text><text x="136" y="328" fill="#94a3b8">role_type</text>
+      <rect x="488" y="228" width="240" height="140" rx="10" fill="#17202f" stroke="#34d399"/><text x="512" y="264" fill="#6ee7b7" font-weight="700">feedback_reports</text><text x="512" y="300" fill="#cbd5e1">PK id · FK user_id</text><text x="512" y="328" fill="#94a3b8">category, status</text>
+      <rect x="884" y="228" width="210" height="140" rx="10" fill="#17202f" stroke="#fbbf24"/><text x="908" y="264" fill="#fde68a" font-weight="700">follow_ups</text><text x="908" y="300" fill="#cbd5e1">PK id · FK report_id</text><text x="908" y="328" fill="#94a3b8">notes, updated_at</text>
+      <line x1="332" y1="298" x2="488" y2="298" stroke="#0ea5e9" stroke-width="2"/>
+      <line x1="728" y1="298" x2="884" y2="298" stroke="#34d399" stroke-width="2"/>
+    </g>
+    <text x="112" y="458" font-family="Inter, 'Geist Variable', system-ui, -apple-system, sans-serif" font-size="14" fill="#cbd5e1">Conceptual overview reflecting requirements observation, user interviews, ERD design, and black-box testing.</text>
+    
+  </g>
+  <text x="58" y="634" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11" fill="#94a3b8" opacity="0.85">Fahri Studio · Illustrative Preview · Not Real Production Records</text>
+  <text x="1142" y="634" text-anchor="end" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11" fill="#94a3b8" opacity="0.85">1200 × 675</text>
+</svg>

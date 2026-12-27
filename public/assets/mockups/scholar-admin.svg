@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 675" width="1200" height="675" role="img" aria-label="ScholarComp · Administrator Dashboard">
+  <defs>
+    <linearGradient id="accentGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#818cf8"/>
+      <stop offset="100%" stop-color="#818cf8" stop-opacity="0.65"/>
+    </linearGradient>
+    <pattern id="dotGrid" width="24" height="24" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="1" fill="#263041" opacity="0.55"/>
+    </pattern>
+  </defs>
+  <rect width="1200" height="675" fill="#0d1117"/>
+  <rect width="1200" height="675" fill="url(#dotGrid)"/>
+  <!-- App Window Top Bar -->
+  <rect x="28" y="24" width="1144" height="627" rx="18" fill="#151b23" stroke="#263041" stroke-width="1.5"/>
+  <rect x="28" y="24" width="1144" height="54" rx="18" fill="#1e2633"/>
+  <rect x="28" y="60" width="1144" height="18" fill="#1e2633"/>
+  <line x1="28" y1="78" x2="1172" y2="78" stroke="#263041" stroke-width="1"/>
+  <circle cx="58" cy="51" r="6" fill="#f87171"/>
+  <circle cx="80" cy="51" r="6" fill="#fbbf24"/>
+  <circle cx="102" cy="51" r="6" fill="#34d399"/>
+  <text x="128" y="56" font-family="Inter, 'Geist Variable', system-ui, -apple-system, sans-serif" font-size="16" font-weight="600" fill="#f1f5f9">ScholarComp · Administrator Dashboard</text>
+  <text x="128" y="114" font-family="Inter, 'Geist Variable', system-ui, -apple-system, sans-serif" font-size="14" fill="#94a3b8">Role-based access control (RBAC) for users, verifiers, and category governance (dummy)</text>
+  <rect x="944" y="38" width="206" height="26" rx="13" fill="#818cf8" fill-opacity="0.14" stroke="#818cf8" stroke-opacity="0.45"/>
+  <text x="1047" y="56" text-anchor="middle" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11" font-weight="600" fill="#818cf8">SYNTHETIC MOCKUP</text>
+  <g transform="translate(0, 0)">
+    
+    <rect x="56" y="138" width="1088" height="462" rx="12" fill="#0f151e" stroke="#263041"/>
+    <text x="84" y="176" font-family="Inter, 'Geist Variable', system-ui, -apple-system, sans-serif" font-size="16" font-weight="600" fill="#f1f5f9">User &amp; Role Management (RBAC · Synthetic)</text>
+    <rect x="84" y="200" width="1032" height="42" rx="8" fill="#1e293b"/>
+    <g font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace" font-size="12" fill="#94a3b8">
+      <text x="108" y="226">ACCOUNT</text><text x="396" y="226">ROLE</text><text x="640" y="226">ACCESS SCOPE</text><text x="940" y="226">STATUS</text>
+    </g>
+    <g font-family="Inter, 'Geist Variable', system-ui, -apple-system, sans-serif" font-size="14" fill="#e2e8f0">
+      <text x="108" y="286">student_sample_01</text><text x="396" y="286" fill="#a5b4fc">Student</text><text x="640" y="286">Browse &amp; bookmark</text><text x="940" y="286" fill="#34d399">Active</text>
+      <line x1="84" y1="308" x2="1116" y2="308" stroke="#1e293b"/>
+      <text x="108" y="346">verifier_sample_01</text><text x="396" y="346" fill="#34d399">Verifier</text><text x="640" y="346">Review pending queue</text><text x="940" y="346" fill="#34d399">Active</text>
+      <line x1="84" y1="368" x2="1116" y2="368" stroke="#1e293b"/>
+      <text x="108" y="406">admin_sample_01</text><text x="396" y="406" fill="#fbbf24">Administrator</text><text x="640" y="406">Users, roles &amp; listings</text><text x="940" y="406" fill="#34d399">Active</text>
+    </g>
+    <rect x="84" y="458" width="1032" height="106" rx="12" fill="#17202f"/>
+    <text x="108" y="492" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace" font-size="12" fill="#818cf8">ARCHITECTURE</text>
+    <text x="108" y="524" font-family="Inter, 'Geist Variable', system-ui, -apple-system, sans-serif" font-size="14" fill="#cbd5e1">PHP · Laravel · MySQL · UML &amp; ERD · Black-box functional testing across all 3 role flows.</text>
+    
+  </g>
+  <text x="58" y="634" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11" fill="#94a3b8" opacity="0.85">Fahri Studio · Illustrative Preview · Not Real Production Records</text>
+  <text x="1142" y="634" text-anchor="end" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11" fill="#94a3b8" opacity="0.85">1200 × 675</text>
+</svg>

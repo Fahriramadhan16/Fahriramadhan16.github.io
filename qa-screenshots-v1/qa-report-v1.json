@@ -1,0 +1,330 @@
+{
+  "checks": [
+    {
+      "name": "Production static endpoints return 200 OK",
+      "pass": true,
+      "detail": "[{\"ep\":\"robots.txt\",\"status\":200},{\"ep\":\"sitemap.xml\",\"status\":200},{\"ep\":\"og-image.png\",\"status\":200},{\"ep\":\"404.html\",\"status\":200},{\"ep\":\"site.webmanifest\",\"status\":200},{\"ep\":\"apple-touch-icon.png\",\"status\":200},{\"ep\":\"favicon-32.png\",\"status\":200},{\"ep\":\"assets/profile/profile-photo.webp\",\"status\":200},{\"ep\":\"assets/documents/CV-M-Fahri-Ramadhan.pdf\",\"status\":200}]"
+    },
+    {
+      "name": "Production index,follow, Contact nav, zero Admin/Demo leakage",
+      "pass": true,
+      "detail": "{\"title\":\"M. Fahri Ramadhan | Information Systems & Data Analytics\",\"robots\":\"index,follow\",\"navLabels\":[\"Home\",\"Projects\",\"Gallery\",\"Contact\",\"Settings\"],\"broken\":0,\"totalImgs\":9,\"cards\":7,\"hasAdminLink\":false,\"hasDemoBanner\":false,\"hasPreviewCv\":true,\"hasDownloadCv\":true}"
+    },
+    {
+      "name": "Production Contact modal (Send/Copy Email, LinkedIn, GitHub, not anonymous)",
+      "pass": true,
+      "detail": "{\"open\":true,\"hasMailto\":true,\"hasCopy\":true,\"hasLinkedIn\":true,\"hasGitHub\":true,\"noAnon\":true}"
+    },
+    {
+      "name": "#/admin-demo blocked cleanly in production",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "Production category filter (Geospatial Analysis = 1, All = 7)",
+      "pass": true,
+      "detail": "geo=1, reset=7"
+    },
+    {
+      "name": "Production Detail SQL (5 mockups, YouTube, structured sections)",
+      "pass": true,
+      "detail": "{\"h2\":\"Industrial Workforce & HR Management Database · Relational HR & attendance database\",\"dots\":5,\"hasBadge\":true,\"hasVideo\":true,\"hasBg\":true,\"hasProblem\":true,\"hasResults\":true}"
+    },
+    {
+      "name": "Visual Gallery filter (Industrial & City = 2)",
+      "pass": true,
+      "detail": "count=2"
+    },
+    {
+      "name": "Production Home (4 real certs, zero templates, 5 journey items)",
+      "pass": true,
+      "detail": "{\"certsCount\":4,\"noTemplate\":true,\"journeyCount\":5}"
+    },
+    {
+      "name": "Production Settings hides Demo Archive link & Light mode works",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "10-viewport responsive matrix (30 production checks)",
+      "pass": true,
+      "detail": "0px overflow everywhere"
+    },
+    {
+      "name": "Mobile nav active label unclipped (320/360/390)",
+      "pass": true,
+      "detail": "All unclipped"
+    },
+    {
+      "name": "Offline preview-public.html (file://) loads with zero broken assets",
+      "pass": true,
+      "detail": "{\"cards\":7,\"totalImgs\":9,\"broken\":0}"
+    },
+    {
+      "name": "Offline preview.html (file://) loads with zero broken assets",
+      "pass": true,
+      "detail": "{\"cards\":7,\"totalImgs\":9,\"broken\":0}"
+    },
+    {
+      "name": "Zero console/runtime errors",
+      "pass": true,
+      "detail": "[]"
+    },
+    {
+      "name": "Zero failed HTTP/asset requests",
+      "pass": true,
+      "detail": "[]"
+    }
+  ],
+  "overflowMatrix": [
+    {
+      "route": "#/projects",
+      "w": 320,
+      "h": 568,
+      "overflow": 0,
+      "clipped": false,
+      "label": "Projects"
+    },
+    {
+      "route": "#/projects",
+      "w": 360,
+      "h": 800,
+      "overflow": 0,
+      "clipped": false,
+      "label": "Projects"
+    },
+    {
+      "route": "#/projects",
+      "w": 375,
+      "h": 812,
+      "overflow": 0,
+      "clipped": false,
+      "label": "Projects"
+    },
+    {
+      "route": "#/projects",
+      "w": 390,
+      "h": 844,
+      "overflow": 0,
+      "clipped": false,
+      "label": "Projects"
+    },
+    {
+      "route": "#/projects",
+      "w": 414,
+      "h": 896,
+      "overflow": 0,
+      "clipped": false,
+      "label": "Projects"
+    },
+    {
+      "route": "#/projects",
+      "w": 768,
+      "h": 1024,
+      "overflow": 0,
+      "clipped": false,
+      "label": "Projects"
+    },
+    {
+      "route": "#/projects",
+      "w": 1024,
+      "h": 768,
+      "overflow": 0,
+      "clipped": false,
+      "label": "Projects"
+    },
+    {
+      "route": "#/projects",
+      "w": 1366,
+      "h": 768,
+      "overflow": 0,
+      "clipped": false,
+      "label": "Projects"
+    },
+    {
+      "route": "#/projects",
+      "w": 1440,
+      "h": 900,
+      "overflow": 0,
+      "clipped": false,
+      "label": "Projects"
+    },
+    {
+      "route": "#/projects",
+      "w": 1920,
+      "h": 1080,
+      "overflow": 0,
+      "clipped": false,
+      "label": "Projects"
+    },
+    {
+      "route": "#/home",
+      "w": 320,
+      "h": 568,
+      "overflow": 0,
+      "clipped": false,
+      "label": "Home"
+    },
+    {
+      "route": "#/home",
+      "w": 360,
+      "h": 800,
+      "overflow": 0,
+      "clipped": false,
+      "label": "Home"
+    },
+    {
+      "route": "#/home",
+      "w": 375,
+      "h": 812,
+      "overflow": 0,
+      "clipped": false,
+      "label": "Home"
+    },
+    {
+      "route": "#/home",
+      "w": 390,
+      "h": 844,
+      "overflow": 0,
+      "clipped": false,
+      "label": "Home"
+    },
+    {
+      "route": "#/home",
+      "w": 414,
+      "h": 896,
+      "overflow": 0,
+      "clipped": false,
+      "label": "Home"
+    },
+    {
+      "route": "#/home",
+      "w": 768,
+      "h": 1024,
+      "overflow": 0,
+      "clipped": false,
+      "label": "Home"
+    },
+    {
+      "route": "#/home",
+      "w": 1024,
+      "h": 768,
+      "overflow": 0,
+      "clipped": false,
+      "label": "Home"
+    },
+    {
+      "route": "#/home",
+      "w": 1366,
+      "h": 768,
+      "overflow": 0,
+      "clipped": false,
+      "label": "Home"
+    },
+    {
+      "route": "#/home",
+      "w": 1440,
+      "h": 900,
+      "overflow": 0,
+      "clipped": false,
+      "label": "Home"
+    },
+    {
+      "route": "#/home",
+      "w": 1920,
+      "h": 1080,
+      "overflow": 0,
+      "clipped": false,
+      "label": "Home"
+    },
+    {
+      "route": "#/gallery",
+      "w": 320,
+      "h": 568,
+      "overflow": 0,
+      "clipped": false,
+      "label": "Gallery"
+    },
+    {
+      "route": "#/gallery",
+      "w": 360,
+      "h": 800,
+      "overflow": 0,
+      "clipped": false,
+      "label": "Gallery"
+    },
+    {
+      "route": "#/gallery",
+      "w": 375,
+      "h": 812,
+      "overflow": 0,
+      "clipped": false,
+      "label": "Gallery"
+    },
+    {
+      "route": "#/gallery",
+      "w": 390,
+      "h": 844,
+      "overflow": 0,
+      "clipped": false,
+      "label": "Gallery"
+    },
+    {
+      "route": "#/gallery",
+      "w": 414,
+      "h": 896,
+      "overflow": 0,
+      "clipped": false,
+      "label": "Gallery"
+    },
+    {
+      "route": "#/gallery",
+      "w": 768,
+      "h": 1024,
+      "overflow": 0,
+      "clipped": false,
+      "label": "Gallery"
+    },
+    {
+      "route": "#/gallery",
+      "w": 1024,
+      "h": 768,
+      "overflow": 0,
+      "clipped": false,
+      "label": "Gallery"
+    },
+    {
+      "route": "#/gallery",
+      "w": 1366,
+      "h": 768,
+      "overflow": 0,
+      "clipped": false,
+      "label": "Gallery"
+    },
+    {
+      "route": "#/gallery",
+      "w": 1440,
+      "h": 900,
+      "overflow": 0,
+      "clipped": false,
+      "label": "Gallery"
+    },
+    {
+      "route": "#/gallery",
+      "w": 1920,
+      "h": 1080,
+      "overflow": 0,
+      "clipped": false,
+      "label": "Gallery"
+    }
+  ],
+  "consoleErrors": [],
+  "consoleWarnings": [],
+  "failedRequests": [],
+  "screenshots": [
+    "/home/fahriramadhan16/Documents/CODING/Fahri-Whisper-TypeScript-v0.1.0/fahri-studio/qa-screenshots-v1/v1-desktop-projects-dark-1366.png",
+    "/home/fahriramadhan16/Documents/CODING/Fahri-Whisper-TypeScript-v0.1.0/fahri-studio/qa-screenshots-v1/v1-desktop-detail-sql-1366.png",
+    "/home/fahriramadhan16/Documents/CODING/Fahri-Whisper-TypeScript-v0.1.0/fahri-studio/qa-screenshots-v1/v1-desktop-projects-light-1366.png",
+    "/home/fahriramadhan16/Documents/CODING/Fahri-Whisper-TypeScript-v0.1.0/fahri-studio/qa-screenshots-v1/v1-mobile-projects-390.png"
+  ]
+}

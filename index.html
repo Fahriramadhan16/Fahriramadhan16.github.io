@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#0b0b0b" />
+    <meta name="robots" content="%VITE_ROBOTS%" />
+    <meta
+      name="description"
+      content="Explore M. Fahri Ramadhan's portfolio in information systems, data analytics, database development and web applications for business and industrial operations."
+    />
+    <link rel="canonical" href="https://fahriramadhan16.github.io/" />
+    <link rel="icon" type="image/svg+xml" href="./mark.svg" />
+    <link rel="icon" type="image/png" sizes="32x32" href="./favicon-32.png" />
+    <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png" />
+    <link rel="manifest" href="./site.webmanifest" />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://fahriramadhan16.github.io/" />
+    <meta property="og:title" content="M. Fahri Ramadhan | Information Systems &amp; Data Analytics" />
+    <meta
+      property="og:description"
+      content="Explore M. Fahri Ramadhan's portfolio in information systems, data analytics, database development and web applications for business and industrial operations."
+    />
+    <meta property="og:image" content="https://fahriramadhan16.github.io/og-image.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:locale" content="en_US" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="M. Fahri Ramadhan | Information Systems &amp; Data Analytics" />
+    <meta
+      name="twitter:description"
+      content="Explore M. Fahri Ramadhan's portfolio in information systems, data analytics, database development and web applications for business and industrial operations."
+    />
+    <meta name="twitter:image" content="https://fahriramadhan16.github.io/og-image.png" />
+    <title>M. Fahri Ramadhan | Information Systems &amp; Data Analytics</title>
+    <script>
+      ;(() => {
+        try {
+          const saved =
+            localStorage.getItem('fahri-v10:theme') ||
+            localStorage.getItem('fahri-v3:theme') ||
+            localStorage.getItem('fahri-v2:theme') ||
+            localStorage.getItem('fahri-v1:theme')
+          const theme = saved === 'light' ? 'light' : 'dark'
+          document.documentElement.dataset.theme = theme
+          const meta = document.querySelector('meta[name="theme-color"]')
+          if (meta) meta.setAttribute('content', theme === 'light' ? '#fafafa' : '#0b0b0b')
+        } catch {
+          document.documentElement.dataset.theme = 'dark'
+        }
+      })()
+    </script>
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "Person",
+        "name": "M. Fahri Ramadhan",
+        "url": "https://fahriramadhan16.github.io/",
+        "image": "https://fahriramadhan16.github.io/assets/profile/profile-photo.webp",
+        "jobTitle": "Information Systems & Data Analytics",
+        "homeLocation": {
+          "@type": "Place",
+          "name": "Baturaja, South Sumatra, Indonesia"
+        },
+        "alumniOf": {
+          "@type": "CollegeOrUniversity",
+          "name": "Universitas Sriwijaya"
+        },
+        "sameAs": [
+          "https://github.com/Fahriramadhan16",
+          "https://www.linkedin.com/in/muhammad-fahri-ramadhan-024b1029b/"
+        ]
+      }
+    </script>
+  </head>
+  <body style="margin: 0">
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
