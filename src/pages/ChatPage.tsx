@@ -6,6 +6,7 @@ import { Modal } from '../components/MediaViewer'
 
 type ChatMessage = {
   id: string
+  conversation_id: string
   body: string
   sender_id: string
   created_at: string
@@ -13,6 +14,17 @@ type ChatMessage = {
 }
 
 type AuthMode = 'signin' | 'signup' | 'verify'
+type InboxRow = {
+  conversation_id: string
+  visitor_id: string
+  visitor_username: string
+  visitor_display_name: string
+  visitor_avatar_initial: string
+  visitor_avatar_color: string
+  last_activity_at: string
+  unread_count: number
+  preview: string | null
+}
 
 function chatClient(): SupabaseClient | null {
   const url = import.meta.env.VITE_SUPABASE_URL
@@ -37,6 +49,12 @@ export function ChatPage() {
   const [draft, setDraft] = useState('')
   const [messages, setMessages] = useState<ChatMessage[]>([])
   const [conversationId, setConversationId] = useState('')
+  const [inbox, setInbox] = useState<InboxRow[]>([])
+  const [selectedInbox, setSelectedInbox] = useState<InboxRow | null>(null)
+  const [profileOpen, setProfileOpen] = useState(false)
+  const [profileDisplayName, setProfileDisplayName] = useState('')
+  const [mobileThreadOpen, setMobileThreadOpen] = useState(false)
+  const [search, setSearch] = useState('')
   const threadRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
@@ -81,7 +99,53 @@ export function ChatPage() {
     setAuthOpen(false)
     if (nextRole === 'visitor') {
       await openVisitorConversation()
+      await ensureProfile()
+    } else {
+      await loadInbox()
     }
+  }
+
+  async function ensureProfile() {
+    if (!client) return
+    const { data, error: profileError } = await client.rpc('chat_profile_self')
+    if (profileError) {
+      setError(profileError.message)
+      return
+    }
+    if (!data) {
+      setProfileDisplayName(username || '')
+      setProfileOpen(true)
+    }
+  }
+
+  async function saveProfile() {
+    if (!client) return
+    setError('')
+    const chosenUsername = username.trim() || profileDisplayName.trim().replace(/[^A-Za-z0-9_]/g, '_').slice(0, 24)
+    if (!chosenUsername) {
+      setError('Masukkan username 3–24 karakter.')
+      return
+    }
+    const { error: profileError } = await client.rpc('chat_complete_profile', {
+      p_username: chosenUsername,
+      p_display_name: profileDisplayName.trim() || chosenUsername,
+    })
+    if (profileError) setError(profileError.message)
+    else setProfileOpen(false)
+  }
+
+  async function loadInbox() {
+    if (!client) return
+    const { data, error: inboxError } = await client.rpc('chat_inbox')
+    if (inboxError) setError(inboxError.message)
+    else setInbox((data ?? []) as InboxRow[])
+  }
+
+  async function selectInbox(row: InboxRow) {
+    setSelectedInbox(row)
+    setConversationId(row.conversation_id)
+    setMobileThreadOpen(true)
+    await loadMessages(row.conversation_id)
   }
 
   async function openVisitorConversation() {
@@ -100,13 +164,57 @@ export function ChatPage() {
     if (!client) return
     const { data, error: queryError } = await client
       .from('chat_messages')
-      .select('id,body,sender_id,created_at,client_message_id')
+      .select('id,conversation_id,body,sender_id,created_at,client_message_id')
       .eq('conversation_id', id)
       .order('created_at', { ascending: true })
       .limit(30)
     if (queryError) setError(queryError.message)
-    else setMessages((data ?? []) as ChatMessage[])
+    else {
+      const loaded = (data ?? []) as ChatMessage[]
+      setMessages(loaded)
+      if (loaded.length > 0) {
+        await client.rpc('chat_mark_read', {
+          p_conversation_id: id,
+          p_message_id: loaded[loaded.length - 1].id,
+        })
+      }
+    }
   }
+
+  useEffect(() => {
+    if (!client || !user || !role) return
+    const channel = client
+      .channel(role === 'admin' ? 'chat-admin-realtime' : `chat-thread-${conversationId}`)
+      .on(
+        'postgres_changes',
+        {
+          event: 'INSERT',
+          schema: 'public',
+          table: 'chat_messages',
+          ...(role === 'visitor' && conversationId
+            ? { filter: `conversation_id=eq.${conversationId}` }
+            : {}),
+        },
+        (payload) => {
+          const incoming = payload.new as ChatMessage
+          setMessages((current) => {
+            if (current.some((message) => message.id === incoming.id)) return current
+            return [...current, incoming].sort((a, b) =>
+              a.created_at.localeCompare(b.created_at),
+            )
+          })
+          void client.rpc('chat_mark_read', {
+            p_conversation_id: incoming.conversation_id,
+            p_message_id: incoming.id,
+          })
+          if (role === 'admin') void loadInbox()
+        },
+      )
+      .subscribe()
+    return () => {
+      void client.removeChannel(channel)
+    }
+  }, [client, user, role, conversationId])
 
   async function signIn() {
     if (!client) return
@@ -192,6 +300,7 @@ export function ChatPage() {
       ...current,
       {
         id: clientMessageId,
+        conversation_id: conversationId,
         body,
         sender_id: user?.id ?? '',
         created_at: new Date().toISOString(),
@@ -244,69 +353,155 @@ export function ChatPage() {
           <button type="button" className="pill" onClick={() => setAuthOpen(false)}>Kembali ke portofolio</button>
         </div>
       ) : user && role ? (
-        <div className="chat-thread-shell">
-          <header className="chat-thread-header">
-            {role === 'admin' && (
-              <button type="button" className="circle" aria-label="Back to inbox">
-                <ArrowLeft size={18} />
-              </button>
-            )}
-            <div className="chat-avatar">FR</div>
-            <div className="chat-peer">
-              <strong>{profileConfig.name}</strong>
-              <span><b className="owner-dot" /> Pemilik</span>
+        role === 'admin' ? (
+          <div className={'chat-admin-shell' + (mobileThreadOpen ? ' mobile-thread-open' : '')}>
+            <aside className="chat-inbox">
+              <div className="chat-inbox-title">
+                <strong>Inbox</strong>
+                <span className="chat-admin-chip">Admin</span>
+              </div>
+              <label className="chat-search">
+                <span className="sr">Search chats</span>
+                <input
+                  type="search"
+                  value={search}
+                  onChange={(event) => setSearch(event.target.value)}
+                  placeholder="Search chats..."
+                />
+              </label>
+              <div className="chat-inbox-list">
+                {inbox
+                  .filter((row) =>
+                    `${row.visitor_username} ${row.visitor_display_name} ${row.preview ?? ''}`
+                      .toLowerCase()
+                      .includes(search.toLowerCase()),
+                  )
+                  .map((row) => (
+                    <button
+                      type="button"
+                      className={'chat-inbox-row' + (selectedInbox?.conversation_id === row.conversation_id ? ' selected' : '')}
+                      key={row.conversation_id}
+                      onClick={() => void selectInbox(row)}
+                    >
+                      <span
+                        className="chat-avatar small"
+                        style={{ backgroundColor: row.visitor_avatar_color + '24', color: row.visitor_avatar_color }}
+                      >
+                        {row.visitor_avatar_initial}
+                      </span>
+                      <span className="chat-inbox-copy">
+                        <strong>{row.visitor_display_name}</strong>
+                        <small>{row.preview || 'No messages yet'}</small>
+                      </span>
+                      {row.unread_count > 0 && <b className="chat-unread">{row.unread_count}</b>}
+                    </button>
+                  ))}
+                {inbox.length === 0 && <p className="chat-empty">No conversations yet</p>}
+              </div>
+            </aside>
+            <div className="chat-thread-shell admin-thread">
+              <header className="chat-thread-header">
+                <button type="button" className="circle chat-mobile-back" aria-label="Back to inbox" onClick={() => setMobileThreadOpen(false)}>
+                  <ArrowLeft size={18} />
+                </button>
+                <div className="chat-avatar">
+                  {selectedInbox?.visitor_avatar_initial || 'FR'}
+                </div>
+                <div className="chat-peer">
+                  <strong>{selectedInbox?.visitor_display_name || 'Select a conversation'}</strong>
+                  <span>{selectedInbox?.visitor_username ? '@' + selectedInbox.visitor_username : 'Inbox admin'}</span>
+                </div>
+                <button type="button" className="circle" aria-label="Logout" onClick={() => void logout()}>
+                  <LogOut size={18} />
+                </button>
+              </header>
+              {selectedInbox ? (
+                <>
+                  <div className="chat-thread" ref={threadRef}>
+                    {messages.map((message) => (
+                      <div
+                        key={message.id}
+                        className={'chat-bubble' + (message.sender_id === user.id ? ' own' : '')}
+                      >
+                        <span>{message.body}</span>
+                        <time>{new Date(message.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</time>
+                      </div>
+                    ))}
+                  </div>
+                  {error && <div className="chat-error" role="alert">{error}</div>}
+                  <form className="chat-composer" onSubmit={(event) => { event.preventDefault(); void sendMessage() }}>
+                    <textarea value={draft} onChange={(event) => setDraft(event.target.value)} placeholder="Write a reply..." rows={1} maxLength={2000} />
+                    <button type="submit" className="chat-send" aria-label="Send reply" disabled={!draft.trim()}>
+                      <Send size={19} />
+                    </button>
+                  </form>
+                </>
+              ) : (
+                <p className="chat-empty">Select a conversation</p>
+              )}
             </div>
-            <button type="button" className="circle" aria-label="Pengaturan akun">
-              <Settings size={18} />
-            </button>
-            <button type="button" className="circle" aria-label="Logout" onClick={() => void logout()}>
-              <LogOut size={18} />
-            </button>
-          </header>
-
-          <div className="chat-thread" ref={threadRef}>
-            {messages.length === 0 ? (
-              <p className="chat-empty">Send your first message to Fahri</p>
-            ) : (
-              messages.map((message) => (
-                <div
-                  key={message.id}
-                  className={'chat-bubble' + (message.sender_id === user.id ? ' own' : '')}
-                >
+          </div>
+        ) : (
+          <div className="chat-thread-shell">
+            <header className="chat-thread-header">
+              <div className="chat-avatar">FR</div>
+              <div className="chat-peer">
+                <strong>{profileConfig.name}</strong>
+                <span><b className="owner-dot" /> Pemilik</span>
+              </div>
+              <button type="button" className="circle" aria-label="Pengaturan akun" onClick={() => setProfileOpen(true)}>
+                <Settings size={18} />
+              </button>
+              <button type="button" className="circle" aria-label="Logout" onClick={() => void logout()}>
+                <LogOut size={18} />
+              </button>
+            </header>
+            <div className="chat-thread" ref={threadRef}>
+              {messages.length === 0 ? (
+                <p className="chat-empty">Send your first message to Fahri</p>
+              ) : messages.map((message) => (
+                <div key={message.id} className={'chat-bubble' + (message.sender_id === user.id ? ' own' : '')}>
                   <span>{message.body}</span>
                   <time>{new Date(message.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</time>
                 </div>
-              ))
-            )}
+              ))}
+            </div>
+            {error && <div className="chat-error" role="alert">{error}</div>}
+            <form className="chat-composer" onSubmit={(event) => { event.preventDefault(); void sendMessage() }}>
+              <textarea value={draft} onChange={(event) => setDraft(event.target.value)} placeholder="Type a message..." rows={1} maxLength={2000} />
+              <button type="submit" className="chat-send" aria-label="Send message" disabled={!draft.trim()}>
+                <Send size={19} />
+              </button>
+            </form>
           </div>
-
-          {error && <div className="chat-error" role="alert">{error}</div>}
-          <form
-            className="chat-composer"
-            onSubmit={(event) => {
-              event.preventDefault()
-              void sendMessage()
-            }}
-          >
-            <textarea
-              value={draft}
-              onChange={(event) => setDraft(event.target.value)}
-              placeholder="Type a message..."
-              rows={1}
-              maxLength={2000}
-              onKeyDown={(event) => {
-                if (event.key === 'Enter' && !event.shiftKey && matchMedia('(pointer: fine)').matches) {
-                  event.preventDefault()
-                  void sendMessage()
-                }
-              }}
-            />
-            <button type="submit" className="chat-send" aria-label="Send message" disabled={!draft.trim()}>
-              <Send size={19} />
-            </button>
-          </form>
-        </div>
+        )
       ) : null}
+
+      {profileOpen && (
+        <Modal label="Profil Chat" close={() => setProfileOpen(false)}>
+          <form className="chat-auth" onSubmit={(event) => { event.preventDefault(); void saveProfile() }}>
+            <label>
+              Username
+              <input
+                value={username}
+                autoComplete="username"
+                maxLength={24}
+                onChange={(event) => setUsername(event.target.value)}
+              />
+            </label>
+            <label>
+              Nama tampilan
+              <input
+                value={profileDisplayName}
+                maxLength={50}
+                onChange={(event) => setProfileDisplayName(event.target.value)}
+              />
+            </label>
+            {error && <p className="chat-error" role="alert">{error}</p>}
+            <button type="submit" className="pill bright">Simpan profil</button>
+          </form>
+        </Modal>
+      )}
 
       {authOpen && (
         <Modal
