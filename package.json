@@ -4,7 +4,7 @@
   "version": "1.0.0",
   "type": "module",
   "scripts": {
-    "dev": "VITE_APP_MODE=review VITE_ENABLE_ADMIN_DEMO=true VITE_ENABLE_WHISPER=true VITE_BASE_PATH=./ vite",
+    "dev": "VITE_APP_MODE=review VITE_ENABLE_ADMIN_DEMO=true VITE_ENABLE_WHISPER=true VITE_ENABLE_CHAT=true VITE_BASE_PATH=./ vite",
     "typecheck": "tsc --noEmit",
     "test": "node --experimental-strip-types --test tests/*.test.mjs",
     "build": "VITE_APP_MODE=production VITE_ENABLE_ADMIN_DEMO=false VITE_ENABLE_WHISPER=false VITE_BASE_PATH=/ VITE_OUT_DIR=dist npm run typecheck && VITE_APP_MODE=production VITE_ENABLE_ADMIN_DEMO=false VITE_ENABLE_WHISPER=false VITE_BASE_PATH=/ VITE_OUT_DIR=dist vite build",
@@ -18,6 +18,7 @@
   "dependencies": {
     "@fontsource-variable/geist": "5.2.8",
     "@fontsource/caveat": "5.2.6",
+    "@supabase/supabase-js": "^2.121.0",
     "lucide-react": "0.562.0",
     "motion": "^15.0.3",
     "react": "19.2.4",

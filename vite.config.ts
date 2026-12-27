@@ -12,6 +12,7 @@ const enableWhisper =
   process.env.VITE_ENABLE_WHISPER !== undefined
     ? process.env.VITE_ENABLE_WHISPER === 'true'
     : !isProd
+const enableChat = process.env.VITE_ENABLE_CHAT !== 'false'
 const enableSound = process.env.VITE_ENABLE_SOUND !== 'false'
 
 const basePath = process.env.VITE_BASE_PATH ?? (isProd ? '/' : './')
@@ -71,6 +72,7 @@ export default defineConfig({
     __APP_MODE__: JSON.stringify(appMode),
     __ENABLE_ADMIN_DEMO__: JSON.stringify(enableAdminDemo),
     __ENABLE_WHISPER__: JSON.stringify(enableWhisper),
+    __ENABLE_CHAT__: JSON.stringify(enableChat),
     __ENABLE_SOUND__: JSON.stringify(enableSound),
     __HAS_PROFILE_PHOTO__: JSON.stringify(hasProfilePhoto),
     __HAS_CV_PDF__: JSON.stringify(hasCvPdf),

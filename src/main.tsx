@@ -22,6 +22,7 @@ import { HomePage } from './pages/HomePage'
 import { ProjectsPage } from './pages/ProjectsPage'
 import { DetailPage } from './pages/DetailPage'
 import { GalleryPage } from './pages/GalleryPage'
+import { ChatPage } from './pages/ChatPage'
 import type { CatalogMode, MediaItem } from './types'
 import '@fontsource-variable/geist'
 import '@fontsource/caveat/latin-500.css'
@@ -34,6 +35,7 @@ type WhisperModalModule = typeof import('./components/WhisperModal')
 const APP_MODE = __APP_MODE__
 const ENABLE_ADMIN_DEMO = __ENABLE_ADMIN_DEMO__
 const ENABLE_WHISPER = __ENABLE_WHISPER__
+const ENABLE_CHAT = __ENABLE_CHAT__
 const ENABLE_SOUND = __ENABLE_SOUND__
 const HAS_PROFILE_PHOTO = __HAS_PROFILE_PHOTO__
 const HAS_CV_PDF = __HAS_CV_PDF__
@@ -154,6 +156,8 @@ function App() {
     const label =
       route.page === 'admin-demo'
         ? 'Admin Demo'
+        : route.page === 'chat'
+          ? 'Chat'
         : route.detail?.name ??
           (route.page === 'projects' && !location.hash
             ? siteConfig.seo.title
@@ -267,6 +271,10 @@ function App() {
           prefs={prefs}
           onActionTab={openAction}
           onSameTabScroll={scrollToSection}
+          enableChat={ENABLE_CHAT}
+          onChatTab={() => {
+            location.hash = '#/chat'
+          }}
         />
 
         <AnimatePresence mode="wait" initial={false}>
@@ -288,6 +296,8 @@ function App() {
               />
             ) : route.page === 'gallery' && showGallery ? (
               <GalleryPage items={activeGallery} categories={galleryCategories} zoom={zoom} />
+            ) : route.page === 'chat' && ENABLE_CHAT ? (
+              <ChatPage />
             ) : route.page === 'admin-demo' && ENABLE_ADMIN_DEMO && AdminDemoComp ? (
               <AdminDemoComp
                 projects={proProjects}

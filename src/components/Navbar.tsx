@@ -8,6 +8,7 @@ import {
   Image as GalleryIcon,
   Mail,
   MessageCircle,
+  MessageCircleMore,
   Moon,
   RotateCcw,
   Settings,
@@ -36,6 +37,8 @@ export function Navbar({
   prefs,
   onActionTab,
   onSameTabScroll,
+  enableChat = true,
+  onChatTab,
 }: {
   page: string
   mode: CatalogMode
@@ -46,6 +49,8 @@ export function Navbar({
   prefs: PreferencesControls
   onActionTab: () => void
   onSameTabScroll: (top: boolean) => void
+  enableChat?: boolean
+  onChatTab?: () => void
 }) {
   const [open, setOpen] = useState(false)
   const group = useRef<HTMLDivElement>(null)
@@ -74,7 +79,7 @@ export function Navbar({
   }, [open])
 
   const navPages = siteConfig.navItems.filter((item) => item.id !== 'gallery' || showGallery)
-  const totalCols = navPages.length + 2
+  const totalCols = navPages.length + (enableChat ? 3 : 2)
   const pct = Math.round(prefs.volume * 100)
   const actionLabel = enableWhisper ? 'Whisper' : 'Contact'
 
@@ -113,6 +118,29 @@ export function Navbar({
           </a>
         )
       })}
+
+      {enableChat && (
+        <button
+          type="button"
+          className={'tab' + (page === 'chat' ? ' active' : '')}
+          onClick={() => {
+            setOpen(false)
+            onChatTab?.()
+          }}
+          aria-label="Chat"
+          aria-current={page === 'chat' ? 'page' : undefined}
+        >
+          <MessageCircleMore aria-hidden="true" />
+          <span><b>Chat</b></span>
+          {page === 'chat' && (
+            <motion.i
+              layoutId="nav-active-tab"
+              className="tab-indicator"
+              transition={reduced ? { duration: 0 } : siteConfig.motion.navSpring}
+            />
+          )}
+        </button>
+      )}
 
       <button
         type="button"
