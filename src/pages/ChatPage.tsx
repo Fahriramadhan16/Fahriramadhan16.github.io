@@ -85,7 +85,7 @@ export function ChatPage() {
       setUser(data.session?.user ?? null)
       setLoading(false)
       if (!data.session?.user) setAuthOpen(true)
-      else await loadAccount()
+      else await loadAccount(data.session.user)
     })
     const { data } = client.auth.onAuthStateChange((_event, session) => {
       if (!active) return
@@ -103,25 +103,38 @@ export function ChatPage() {
     }
   }, [client])
 
-  async function loadAccount() {
+  async function loadAccount(account?: User) {
     if (!client) return
     const { data, error: roleError } = await client.rpc('chat_my_role')
     if (roleError) {
       setError(roleError.message)
       return
     }
-    const nextRole = data === 'admin' ? 'admin' : 'visitor'
+    if (data !== 'admin' && data !== 'visitor') {
+      setRole(null)
+      setAuthOpen(true)
+      setError('Akun belum memenuhi verifikasi Gmail untuk Chat.')
+      return
+    }
+    const nextRole = data
     setRole(nextRole)
     setAuthOpen(false)
     if (nextRole === 'visitor') {
-      await openVisitorConversation()
-      await ensureProfile()
-    } else {
-      await loadInbox()
+      const currentUser = account ?? (await client.auth.getUser()).data.user
+      const registeredUsername =
+        typeof currentUser?.user_metadata?.chat_username === 'string'
+          ? currentUser.user_metadata.chat_username
+          : ''
+      if (registeredUsername) setUsername(registeredUsername)
     }
+    if (nextRole === 'visitor') {
+      await openVisitorConversation()
+    }
+    await ensureProfile(account)
+    if (nextRole === 'admin') await loadInbox()
   }
 
-  async function ensureProfile() {
+  async function ensureProfile(account?: User) {
     if (!client) return
     const { data, error: profileError } = await client.rpc('chat_profile_self')
     if (profileError) {
@@ -129,7 +142,20 @@ export function ChatPage() {
       return
     }
     if (!data) {
-      setProfileDisplayName(username || '')
+      const currentUser = account ?? (await client.auth.getUser()).data.user
+      const metadataUsername =
+        typeof currentUser?.user_metadata?.chat_username === 'string'
+          ? currentUser.user_metadata.chat_username
+          : username
+      if (metadataUsername) {
+        const { error: completeError } = await client.rpc('chat_complete_profile', {
+          p_username: metadataUsername,
+          p_display_name: metadataUsername,
+        })
+        if (!completeError) return
+        setError(completeError.message)
+      }
+      setProfileDisplayName(metadataUsername || '')
       setProfileOpen(true)
     }
   }
@@ -171,9 +197,9 @@ export function ChatPage() {
       setError(rpcError.message)
       return
     }
-    const id = String(data)
+    const id = data ? String(data) : ''
     setConversationId(id)
-    await loadMessages(id)
+    if (id) await loadMessages(id)
   }
 
   async function loadMessages(id: string) {
@@ -245,7 +271,7 @@ export function ChatPage() {
       setError('Email atau password tidak valid.')
       return
     }
-    if (data.user) await loadAccount()
+    if (data.user) await loadAccount(data.user)
   }
 
   async function signUp() {
@@ -295,7 +321,7 @@ export function ChatPage() {
       setError('Kode salah, kedaluwarsa, atau tidak dapat digunakan.')
       return
     }
-    if (data.user) await loadAccount()
+    if (data.user) await loadAccount(data.user)
   }
 
   async function resendOtp() {
@@ -314,7 +340,7 @@ export function ChatPage() {
   }
 
   async function sendMessage() {
-    if (!client || !conversationId || !draft.trim()) return
+    if (!client || !draft.trim() || (role === 'admin' && !conversationId)) return
     setError('')
     const body = draft.trim()
     const clientMessageId = crypto.randomUUID()
@@ -340,8 +366,9 @@ export function ChatPage() {
       setMessages((current) => current.filter((m) => m.id !== clientMessageId))
       setDraft(body)
     } else if (data) {
+      const confirmed = data as ChatMessage
+      setConversationId(confirmed.conversation_id)
       setMessages((current) => {
-        const confirmed = data as ChatMessage
         return current.map((m) => (m.id === clientMessageId ? confirmed : m))
       })
     }

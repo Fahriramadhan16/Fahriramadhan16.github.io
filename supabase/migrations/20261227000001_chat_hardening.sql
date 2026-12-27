@@ -42,6 +42,9 @@ begin
 
   safe_name := btrim(coalesce(nullif(p_display_name, ''), normalized));
   if char_length(safe_name) > 50 then raise exception 'Display name is too long'; end if;
+  if lower(safe_name) in ('admin', 'administrator', 'fahri', 'fahri ramadhan', 'm. fahri ramadhan', 'fahri studio', 'owner', 'system', 'moderator', 'support') then
+    raise exception 'Reserved display name';
+  end if;
   safe_color := case
     when coalesce(p_avatar_color, '') ~ '^#[0-9A-Fa-f]{6}$' then p_avatar_color
     else '#046ab0'
@@ -196,6 +199,7 @@ as $$
 declare
   saved public.chat_messages;
   room_owner uuid;
+  room_id uuid;
   rate_row public.chat_rate_limits%rowtype;
 begin
   if not public.chat_is_verified() then raise exception 'Chat access requires verification'; end if;
@@ -203,15 +207,34 @@ begin
     raise exception 'Message must contain 1 to 2000 characters';
   end if;
 
-  select c.visitor_id into room_owner
-  from public.chat_conversations c
-  where c.id = p_conversation_id;
-  if room_owner is null then raise exception 'Conversation not found'; end if;
-  if not public.chat_is_admin() and room_owner <> auth.uid() then
-    raise exception 'Not authorized for this conversation';
-  end if;
-  if public.chat_is_admin() and room_owner = auth.uid() then
-    raise exception 'Admin cannot send to a conversation owned by admin';
+  perform pg_advisory_xact_lock(hashtextextended(auth.uid()::text, 0));
+
+  if public.chat_is_admin() then
+    if p_conversation_id is null then raise exception 'Admin must select a conversation'; end if;
+    select c.visitor_id into room_owner
+    from public.chat_conversations c
+    where c.id = p_conversation_id
+    for update;
+    if room_owner is null then raise exception 'Conversation not found'; end if;
+    if room_owner = auth.uid() then
+      raise exception 'Admin cannot send to a conversation owned by admin';
+    end if;
+    room_id := p_conversation_id;
+  else
+    if p_conversation_id is null then
+      insert into public.chat_conversations(visitor_id)
+      values (auth.uid())
+      on conflict (visitor_id) do update set visitor_id = excluded.visitor_id
+      returning id into room_id;
+    else
+      select c.id, c.visitor_id into room_id, room_owner
+      from public.chat_conversations c
+      where c.id = p_conversation_id
+      for update;
+      if room_owner is distinct from auth.uid() then
+        raise exception 'Not authorized for this conversation';
+      end if;
+    end if;
   end if;
 
   select m.* into saved
@@ -219,7 +242,7 @@ begin
   where m.sender_id = auth.uid()
     and m.client_message_id = p_client_message_id;
   if found then
-    if saved.conversation_id <> p_conversation_id or saved.body <> btrim(p_body) then
+    if saved.conversation_id <> room_id or saved.body <> btrim(p_body) then
       raise exception 'Client message id is already used with different data';
     end if;
     return saved;
@@ -245,12 +268,30 @@ begin
   end if;
 
   insert into public.chat_messages(conversation_id, sender_id, client_message_id, body)
-  values (p_conversation_id, auth.uid(), p_client_message_id, btrim(p_body))
+  values (room_id, auth.uid(), p_client_message_id, btrim(p_body))
   returning * into saved;
   update public.chat_conversations
   set last_activity_at = now()
-  where id = p_conversation_id;
+  where id = room_id;
   return saved;
+end;
+$$;
+
+create or replace function public.chat_open_conversation()
+returns uuid
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  room_id uuid;
+begin
+  if not public.chat_is_verified() then raise exception 'Chat access requires a verified Gmail account'; end if;
+  if public.chat_is_admin() then raise exception 'Admin must select an existing conversation'; end if;
+  select c.id into room_id
+  from public.chat_conversations c
+  where c.visitor_id = auth.uid();
+  return room_id;
 end;
 $$;
 
@@ -266,6 +307,8 @@ as $$
     from auth.users u
     where u.id = auth.uid()
       and u.email_confirmed_at is not null
+      and not u.is_anonymous
+      and u.raw_app_meta_data->>'provider' = 'email'
       and lower(u.email) ~ '@gmail\.com$'
   );
 $$;
@@ -274,3 +317,50 @@ grant execute on function public.chat_complete_profile(text, text, text) to auth
 grant execute on function public.chat_profile_self() to authenticated;
 grant execute on function public.chat_inbox() to authenticated;
 grant execute on function public.chat_mark_read(uuid, uuid) to authenticated;
+
+create or replace function public.chat_before_user_created(event jsonb)
+returns jsonb
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  email_address text := lower(btrim(coalesce(event->'user'->>'email', '')));
+begin
+  if email_address !~ '^[^@]+@gmail\.com$'
+    or coalesce(event->'user'->'app_metadata'->>'provider', '') <> 'email'
+    or coalesce((event->'user'->>'is_anonymous')::boolean, true) then
+    return jsonb_build_object(
+      'error',
+      jsonb_build_object(
+        'http_code', 400,
+        'message', 'Registration requires an address with the exact gmail.com domain.'
+      )
+    );
+  end if;
+  return '{}'::jsonb;
+end;
+$$;
+
+revoke all on function public.chat_is_verified() from public, anon, authenticated;
+revoke all on function public.chat_is_admin() from public, anon, authenticated;
+revoke all on function public.chat_my_role() from public, anon, authenticated;
+revoke all on function public.chat_open_conversation() from public, anon, authenticated;
+revoke all on function public.chat_send_message(uuid, uuid, text) from public, anon, authenticated;
+revoke all on function public.chat_complete_profile(text, text, text) from public, anon, authenticated;
+revoke all on function public.chat_profile_self() from public, anon, authenticated;
+revoke all on function public.chat_inbox() from public, anon, authenticated;
+revoke all on function public.chat_mark_read(uuid, uuid) from public, anon, authenticated;
+revoke all on function public.chat_before_user_created(jsonb) from public, anon, authenticated;
+
+grant execute on function public.chat_is_verified() to authenticated;
+grant execute on function public.chat_is_admin() to authenticated;
+grant execute on function public.chat_my_role() to authenticated;
+grant execute on function public.chat_open_conversation() to authenticated;
+grant execute on function public.chat_send_message(uuid, uuid, text) to authenticated;
+grant execute on function public.chat_complete_profile(text, text, text) to authenticated;
+grant execute on function public.chat_profile_self() to authenticated;
+grant execute on function public.chat_inbox() to authenticated;
+grant execute on function public.chat_mark_read(uuid, uuid) to authenticated;
+grant usage on schema public to supabase_auth_admin;
+grant execute on function public.chat_before_user_created(jsonb) to supabase_auth_admin;

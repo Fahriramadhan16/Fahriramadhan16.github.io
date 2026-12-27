@@ -42,7 +42,8 @@ create table public.chat_reads (
 );
 
 create table public.chat_admins (
-  user_id uuid primary key references auth.users(id) on delete cascade,
+  singleton boolean primary key default true check (singleton),
+  user_id uuid not null unique references auth.users(id) on delete cascade,
   granted_at timestamptz not null default now()
 );
 
@@ -58,6 +59,8 @@ as $$
     from auth.users u
     where u.id = auth.uid()
       and u.email_confirmed_at is not null
+      and not u.is_anonymous
+      and u.raw_app_meta_data->>'provider' = 'email'
       and lower(u.email) like '%@gmail.com'
   );
 $$;
@@ -97,10 +100,9 @@ declare
 begin
   if not public.chat_is_verified() then raise exception 'Chat access requires a verified Gmail account'; end if;
   if public.chat_is_admin() then raise exception 'Admin must select an existing conversation'; end if;
-  insert into public.chat_conversations(visitor_id)
-  values (auth.uid())
-  on conflict (visitor_id) do update set visitor_id = excluded.visitor_id
-  returning id into room_id;
+  select c.id into room_id
+  from public.chat_conversations c
+  where c.visitor_id = auth.uid();
   return room_id;
 end;
 $$;
@@ -190,9 +192,9 @@ create policy chat_message_access on public.chat_messages
   );
 
 create policy chat_reads_self on public.chat_reads
-  for all to authenticated
+  for select to authenticated
   using (public.chat_is_verified() and user_id = auth.uid())
-  with check (public.chat_is_verified() and user_id = auth.uid());
+  ;
 
 revoke all on table public.chat_profiles from anon, authenticated;
 revoke all on table public.chat_conversations from anon, authenticated;
@@ -201,12 +203,12 @@ revoke all on table public.chat_reads from anon, authenticated;
 revoke all on table public.chat_admins from anon, authenticated;
 
 grant select on table public.chat_profiles to authenticated;
-grant update on table public.chat_profiles to authenticated;
 grant select on table public.chat_conversations to authenticated;
 grant select on table public.chat_messages to authenticated;
-grant all on table public.chat_reads to authenticated;
 grant execute on function public.chat_my_role() to authenticated;
 grant execute on function public.chat_open_conversation() to authenticated;
 grant execute on function public.chat_send_message(uuid, uuid, text) to authenticated;
+grant execute on function public.chat_is_verified() to authenticated;
+grant execute on function public.chat_is_admin() to authenticated;
 
 alter publication supabase_realtime add table public.chat_messages, public.chat_conversations;
