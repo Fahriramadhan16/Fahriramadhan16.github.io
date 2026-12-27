@@ -22,3 +22,10 @@ test('OTP failure and throttling give distinct next steps', () => {
   assert.match(message('resend', {status:429}), /Tunggu/)
   assert.match(message('signup', {code:'weak_password'}), /12/)
 })
+
+test('SDK retryable error preserves the distinction between HTTP and network failures', () => {
+  const name = 'AuthRetryableFetchError'
+  assert.match(message('signup', { name, status: 500 }), /pengiriman kode/)
+  assert.match(message('resend', { name, status: 502 }), /pengiriman kode/)
+  assert.match(message('signup', { name, status: 0 }), /Koneksi/)
+})

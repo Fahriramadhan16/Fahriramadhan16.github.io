@@ -12,7 +12,7 @@ export function chatAuthMessage(action: Action, error: unknown): string {
     return 'Buat password Chat yang lebih kuat, minimal 12 karakter.'
   if (code === 'email_address_invalid' || code === 'email_address_not_authorized')
     return 'Periksa alamat Gmail yang kamu masukkan.'
-  if (problem.status === 0 || problem.name === 'AuthRetryableFetchError' || problem.name === 'TypeError')
+  if (problem.status === 0 || (problem.name === 'AuthRetryableFetchError' && (problem.status ?? 0) < 1) || problem.name === 'TypeError')
     return 'Koneksi ke layanan Chat terganggu. Periksa koneksi dan coba lagi.'
   if ((problem.status ?? 0) >= 500)
     return action === 'signup' || action === 'resend'

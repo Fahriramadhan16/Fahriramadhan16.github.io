@@ -1,4 +1,4 @@
-import { defineConfig } from 'vite'
+import { defineConfig, loadEnv } from 'vite'
 import { existsSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 
@@ -66,6 +66,30 @@ function prunePublicImages() {
   }
 }
 
+// Public browser credentials only. Never fall back from a partially configured pair.
+function chatBuildConfig(): import('vite').Plugin {
+  return {
+    name: 'chat-public-config',
+    config(_, { mode, command }) {
+      if (!enableChat) return
+      const env = loadEnv(mode, process.cwd(), 'VITE_SUPABASE_')
+      const supplied = 'VITE_SUPABASE_URL' in env || 'VITE_SUPABASE_ANON_KEY' in env
+      if (!supplied && (command !== 'build' || !isProd)) return
+      const { url, publishableKey } = supplied
+        ? { url: env.VITE_SUPABASE_URL, publishableKey: env.VITE_SUPABASE_ANON_KEY }
+        : JSON.parse(readFileSync(resolve('config/chat.public.json'), 'utf8'))
+      if (!/^https:\/\/[a-z0-9]{20}\.supabase\.co$/.test(url) ||
+          !/^sb_publishable_[a-zA-Z0-9_-]{20,}$/.test(publishableKey)) {
+        throw new Error('Invalid public Chat config. Supply a Supabase URL and publishable key together.')
+      }
+      return { define: {
+        'import.meta.env.VITE_SUPABASE_URL': JSON.stringify(url),
+        'import.meta.env.VITE_SUPABASE_ANON_KEY': JSON.stringify(publishableKey),
+      } }
+    },
+  }
+}
+
 export default defineConfig({
   base: basePath,
   define: {
@@ -95,5 +119,5 @@ export default defineConfig({
   esbuild: {
     legalComments: 'none',
   },
-  plugins: [htmlEnvPlugin(), prunePublicImages()],
+  plugins: [chatBuildConfig(), htmlEnvPlugin(), prunePublicImages()],
 })

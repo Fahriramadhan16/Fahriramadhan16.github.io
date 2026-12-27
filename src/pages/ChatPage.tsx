@@ -61,13 +61,39 @@ export function ChatPage() {
   const [search, setSearch] = useState('')
   const [resendSeconds, setResendSeconds] = useState(0)
   const threadRef = useRef<HTMLDivElement>(null)
+  const roomVersion = useRef(0)
+  const [sending, setSending] = useState(false)
+  function resetPendingSend() {
+    roomVersion.current++
+    setSending(false)
+  }
   const messageLoadRef = useRef(0)
 
+  const [cooldown, setCooldown] = useState({ address: '', until: 0 })
+  const normalizedAddress = email.trim().toLowerCase()
+  function waitForEmail() {
+    setCooldown({ address: normalizedAddress, until: Date.now() + 60_000 })
+    setResendSeconds(60)
+  }
   useEffect(() => {
-    if (resendSeconds <= 0) return
-    const timer = window.setTimeout(() => setResendSeconds((value) => value - 1), 1000)
-    return () => window.clearTimeout(timer)
-  }, [resendSeconds])
+    if (cooldown.address !== normalizedAddress) {
+      setResendSeconds(0)
+      return
+    }
+    let timer = 0
+    const tick = () => {
+      window.clearTimeout(timer)
+      const remaining = Math.max(0, Math.ceil((cooldown.until - Date.now()) / 1000))
+      setResendSeconds(remaining)
+      if (remaining > 0) timer = window.setTimeout(tick, 1000)
+    }
+    tick()
+    document.addEventListener('visibilitychange', tick)
+    return () => {
+      window.clearTimeout(timer)
+      document.removeEventListener('visibilitychange', tick)
+    }
+  }, [cooldown, normalizedAddress])
 
   function maskedEmail(value: string) {
     const [local, domain] = value.trim().toLowerCase().split('@')
@@ -94,7 +120,7 @@ export function ChatPage() {
       if (!active) return
       setUser(session?.user ?? null)
       if (!session?.user) {
-        messageLoadRef.current += 1
+        resetPendingSend(); messageLoadRef.current += 1
         setRole(null)
         setMessages([])
         setConversationId('')
@@ -114,7 +140,7 @@ export function ChatPage() {
     if (!client) return
     const { data, error: roleError } = await client.rpc('chat_my_role')
     if (roleError) {
-      setError(roleError.message)
+      setError('Chat belum bisa dimuat. Periksa koneksi lalu muat ulang halaman.')
       return
     }
     if (data !== 'admin' && data !== 'visitor') {
@@ -145,7 +171,7 @@ export function ChatPage() {
     if (!client) return
     const { data, error: profileError } = await client.rpc('chat_profile_self')
     if (profileError) {
-      setError(profileError.message)
+      setError(/username already|duplicate key/i.test(profileError.message) ? 'Username sudah digunakan. Pilih nama lain.' : 'Periksa nama pengguna dan coba kembali.')
       return
     }
     if (!data) {
@@ -160,7 +186,7 @@ export function ChatPage() {
           p_display_name: metadataUsername,
         })
         if (!completeError) return
-        setError(completeError.message)
+        setError(/username already|duplicate key/i.test(completeError.message) ? 'Username sudah digunakan. Pilih nama lain.' : 'Periksa nama pengguna dan coba kembali.')
       }
       setProfileDisplayName(metadataUsername || '')
       setProfileOpen(true)
@@ -183,19 +209,19 @@ export function ChatPage() {
       p_username: chosenUsername,
       p_display_name: profileDisplayName.trim() || chosenUsername,
     })
-    if (profileError) setError(profileError.message)
+    if (profileError) setError(/username already|duplicate key/i.test(profileError.message) ? 'Username sudah digunakan. Pilih nama lain.' : 'Periksa nama pengguna dan coba kembali.')
     else setProfileOpen(false)
   }
 
   async function loadInbox() {
     if (!client) return
     const { data, error: inboxError } = await client.rpc('chat_inbox')
-    if (inboxError) setError(inboxError.message)
+    if (inboxError) setError('Chat belum bisa dimuat. Periksa koneksi lalu muat ulang halaman.')
     else setInbox((data ?? []) as InboxRow[])
   }
 
   async function selectInbox(row: InboxRow) {
-    messageLoadRef.current += 1
+    resetPendingSend(); messageLoadRef.current += 1
     setMessages([])
     setDraft('')
     setSelectedInbox(row)
@@ -208,7 +234,7 @@ export function ChatPage() {
     if (!client) return
     const { data, error: rpcError } = await client.rpc('chat_open_conversation')
     if (rpcError) {
-      setError(rpcError.message)
+      setError('Chat belum bisa dimuat. Periksa koneksi lalu muat ulang halaman.')
       return
     }
     const id = data ? String(data) : ''
@@ -223,12 +249,13 @@ export function ChatPage() {
       .from('chat_messages')
       .select('id,conversation_id,body,sender_id,created_at,client_message_id')
       .eq('conversation_id', id)
-      .order('created_at', { ascending: true })
+      .order('created_at', { ascending: false })
+      .order('id', { ascending: false })
       .limit(30)
     if (requestId !== messageLoadRef.current) return
-    if (queryError) setError(queryError.message)
+    if (queryError) setError('Chat belum bisa dimuat. Periksa koneksi lalu muat ulang halaman.')
     else {
-      const loaded = (data ?? []) as ChatMessage[]
+      const loaded = [...((data ?? []) as ChatMessage[])].reverse()
       setMessages((current) => {
         const merged = [...loaded]
         for (const message of current) {
@@ -316,6 +343,13 @@ export function ChatPage() {
 
   async function runAuth(action: 'signin' | 'signup' | 'verify' | 'resend') {
     if (authBusy.current) return
+    if ((action === 'signup' || action === 'resend') && cooldown.address === normalizedAddress && cooldown.until > Date.now()) {
+      setShowPassword(false)
+      setError('')
+      setNotice('Periksa email terakhir sebelum meminta kode baru.')
+      setAuthMode('verify')
+      return
+    }
     authBusy.current = true
     setSubmitting(true)
     setShowPassword(false)
@@ -358,7 +392,15 @@ export function ChatPage() {
       setError(chatAuthMessage('signin', signError))
       return
     }
-    if (data.user) await loadAccount(data.user)
+    if (data.session && data.user) {
+      setPassword('')
+      setConfirmPassword('')
+      setOtp('')
+      await loadAccount(data.user)
+    } else {
+      switchAuth('signin')
+      setNotice('Silakan masuk kembali dengan Gmail dan sandi Chat.')
+    }
   }
 
   async function signUp() {
@@ -387,12 +429,19 @@ export function ChatPage() {
       options: { data: { chat_username: username.trim() } },
     })
     if (signError) {
+      if (signError.status === 429) {
+        waitForEmail()
+        setAuthMode('verify')
+        setPassword('')
+        setConfirmPassword('')
+      }
       setError(chatAuthMessage('signup', signError))
       return
     }
     setPassword('')
     setConfirmPassword('')
-    setResendSeconds(60)
+    waitForEmail()
+    setOtp('')
     setAuthMode('verify')
   }
 
@@ -409,7 +458,15 @@ export function ChatPage() {
       setError(chatAuthMessage('verify', verifyError))
       return
     }
-    if (data.user) await loadAccount(data.user)
+    if (data.session && data.user) {
+      setPassword('')
+      setConfirmPassword('')
+      setOtp('')
+      await loadAccount(data.user)
+    } else {
+      switchAuth('signin')
+      setNotice('Silakan masuk kembali dengan Gmail dan sandi Chat.')
+    }
   }
 
   async function resendOtp() {
@@ -420,16 +477,21 @@ export function ChatPage() {
       type: 'signup',
       email: email.trim().toLowerCase(),
     })
-    if (resendError) setError(chatAuthMessage('resend', resendError))
-    else {
-      setNotice('Kode baru telah dikirim bila akun memenuhi syarat.')
-      setResendSeconds(60)
+    if (resendError) {
+      if (resendError.status === 429) waitForEmail()
+      setError(chatAuthMessage('resend', resendError))
+    } else {
+      setOtp('')
+      setNotice('Permintaan diterima. Gunakan kode dari email terbaru jika tersedia.')
+      waitForEmail()
     }
   }
 
   async function sendMessage() {
-    if (!client || !draft.trim() || (role === 'admin' && !conversationId)) return
+    if (!client || sending || !draft.trim() || (role === 'admin' && !conversationId)) return
     setError('')
+    const version = roomVersion.current
+    setSending(true)
     const body = draft.trim()
     const clientMessageId = crypto.randomUUID()
     setDraft('')
@@ -449,10 +511,12 @@ export function ChatPage() {
       p_client_message_id: clientMessageId,
       p_body: body,
     })
+    if (version !== roomVersion.current) return
+    setSending(false)
     if (sendError) {
-      setError(sendError.message)
+      setError(/limit|too many/i.test(sendError.message) ? 'Terlalu banyak pesan. Tunggu 10 detik lalu coba lagi.' : 'Pesan gagal dikirim. Silakan coba lagi.')
       setMessages((current) => current.filter((m) => m.id !== clientMessageId))
-      setDraft(body)
+      setDraft((current) => current || body)
     } else if (data) {
       const confirmed = data as ChatMessage
       setConversationId(confirmed.conversation_id)
@@ -463,7 +527,7 @@ export function ChatPage() {
   }
 
   async function logout() {
-    messageLoadRef.current += 1
+    resetPendingSend(); messageLoadRef.current += 1
     setMessages([])
     setConversationId('')
     setRole(null)
@@ -577,7 +641,7 @@ export function ChatPage() {
                   {error && <div className="chat-error" role="alert">{error}</div>}
                   <form className="chat-composer" onSubmit={(event) => { event.preventDefault(); void sendMessage() }}>
                     <textarea value={draft} onChange={(event) => setDraft(event.target.value)} placeholder="Write a reply..." rows={1} maxLength={2000} />
-                    <button type="submit" className="chat-send" aria-label="Send reply" disabled={!draft.trim()}>
+                    <button type="submit" className="chat-send" aria-label="Send reply" disabled={sending || !draft.trim()}>
                       <Send size={19} />
                     </button>
                   </form>
@@ -615,7 +679,7 @@ export function ChatPage() {
             {error && <div className="chat-error" role="alert">{error}</div>}
             <form className="chat-composer" onSubmit={(event) => { event.preventDefault(); void sendMessage() }}>
               <textarea value={draft} onChange={(event) => setDraft(event.target.value)} placeholder="Type a message..." rows={1} maxLength={2000} />
-              <button type="submit" className="chat-send" aria-label="Send message" disabled={!draft.trim()}>
+              <button type="submit" className="chat-send" aria-label="Send message" disabled={sending || !draft.trim()}>
                 <Send size={19} />
               </button>
             </form>
@@ -659,22 +723,24 @@ export function ChatPage() {
         >
           {!client ? (
             <div className="chat-auth">
-              <p>Private chat requires a Supabase Chat project. The public portfolio remains available.</p>
+              <p>Chat belum tersedia di versi ini. Silakan kembali ke portofolio atau hubungi Fahri lewat email.</p>
             </div>
           ) : authMode === 'verify' ? (
             <form className="chat-auth" onSubmit={(event) => { event.preventDefault(); void runAuth('verify') }}>
-              <p>Masukkan enam digit yang dikirim ke <strong>{maskedEmail(email)}</strong>.</p>
+              <p>Masukkan kode 6 digit untuk <strong>{maskedEmail(email)}</strong>.</p>
+              <p className="otp-help" id="otp-help">Cari <strong>Fahri Studio</strong> di Gmail akun ini, termasuk folder Spam. Pilih Bukan spam jika perlu. Gunakan kode terbaru dalam 10 menit.</p>
               <label>
                 Kode verifikasi
-                <input inputMode="numeric" autoComplete="one-time-code" value={otp} maxLength={6} onChange={(event) => setOtp(event.target.value.replace(/\D/g, ''))} />
+                <input inputMode="numeric" autoComplete="one-time-code" aria-describedby="otp-help" value={otp} onChange={(event) => setOtp(event.target.value.replace(/\D/g, '').slice(0, 6))} />
               </label>
               {notice && <p className="chat-notice" role="status">{notice}</p>}
               {error && <p className="chat-error" role="alert">{error}</p>}
               <button type="submit" className="pill bright" disabled={submitting || otp.length !== 6}>{submitting ? "Memproses…" : "Verifikasi"}</button>
               <button type="button" className="pill" disabled={submitting || resendSeconds > 0} onClick={() => void runAuth('resend')}>
-                {resendSeconds > 0 ? `Kirim ulang dalam ${resendSeconds}d` : 'Kirim ulang'}
+                {resendSeconds > 0 ? `Kirim ulang dalam ${resendSeconds} detik` : 'Kirim ulang'}
               </button>
               <button type="button" className="pill" disabled={submitting} onClick={() => switchAuth('signup')}>Ganti alamat</button>
+              <button type="button" className="pill" disabled={submitting} onClick={() => switchAuth('signin')}>Kembali ke Sign in</button>
             </form>
           ) : (
             <form className="chat-auth" onSubmit={(event) => { event.preventDefault(); void runAuth(authMode) }}>
@@ -691,7 +757,7 @@ export function ChatPage() {
               <label>
                 Password Chat
                 <span className="chat-password-row">
-                  <input disabled={submitting} type={showPassword ? 'text' : 'password'} value={password} autoComplete={authMode === 'signin' ? 'current-password' : 'new-password'} onChange={(event) => setPassword(event.target.value)} />
+                  <input disabled={submitting} spellCheck={false} autoCapitalize="none" type={showPassword ? 'text' : 'password'} value={password} autoComplete={authMode === 'signin' ? 'current-password' : 'new-password'} onChange={(event) => setPassword(event.target.value)} />
                   <button type="button" className="pill" onClick={() => setShowPassword((value) => !value)} aria-label={showPassword ? 'Sembunyikan password' : 'Tampilkan password'}>
                     {showPassword ? 'Sembunyikan' : 'Tampilkan'}
                   </button>
@@ -700,10 +766,11 @@ export function ChatPage() {
               {authMode === 'signup' && (
                 <label>
                   Konfirmasi password
-                  <input disabled={submitting} type={showPassword ? 'text' : 'password'} value={confirmPassword} autoComplete="new-password" onChange={(event) => setConfirmPassword(event.target.value)} />
+                  <input disabled={submitting} spellCheck={false} autoCapitalize="none" type={showPassword ? 'text' : 'password'} value={confirmPassword} autoComplete="new-password" onChange={(event) => setConfirmPassword(event.target.value)} />
                 </label>
               )}
               <p className="chat-gmail-note">Gunakan Gmail <strong>@gmail.com</strong>. Tidak memakai password Google atau akses kotak masuk.</p>
+              {notice && <p className="chat-notice" role="status">{notice}</p>}
               {error && <p className="chat-error" role="alert">{error}</p>}
               {authMode === 'signin' ? (
                 <>
