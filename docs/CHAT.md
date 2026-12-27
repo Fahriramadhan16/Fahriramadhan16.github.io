@@ -28,6 +28,41 @@ Never put a service role key, database password, SMTP password, or admin passwor
    `supabase/admin/assign_admin.sql`, replace the placeholder UUID, and verify the
    result. No account is automatically admin.
 
+## SQL Editor migration order
+
+The CLI cannot apply a migration without an authenticated Supabase access token.
+For staging, open `SQL Editor` in project `fahri-chat-staging` and run these files in
+order:
+
+1. `supabase/migrations/20261227000000_create_chat.sql`
+2. `supabase/migrations/20261227000001_chat_hardening.sql`
+
+Do not run `supabase/admin/assign_admin.sql` until a verified visitor account exists.
+Stop if either migration reports an error and do not proceed to admin assignment.
+
+## Dashboard Auth configuration
+
+In `Authentication -> Providers -> Email`:
+
+- Enable Email provider.
+- Enable Confirm email.
+- Set the password minimum to at least 12 characters.
+- Set OTP length to 6 digits if exposed by the project settings.
+
+In `Authentication -> URL Configuration`:
+
+- Set Site URL to the local review URL or the final public portfolio URL.
+- Add the exact local review and production redirect URLs.
+
+In `Authentication -> Email Templates -> Confirm signup`:
+
+- Use the six-digit `{{ .Token }}` template variable.
+- Configure custom SMTP before real Gmail delivery testing.
+
+Add an exact-Gmail Before User Created auth hook. It must accept only email addresses
+whose domain is exactly `gmail.com`; reject subdomains and deceptive provider strings.
+Do not hardcode the owner email or assign a role in frontend metadata.
+
 The first registered account is never automatically admin.
 
 ## Security and rollout

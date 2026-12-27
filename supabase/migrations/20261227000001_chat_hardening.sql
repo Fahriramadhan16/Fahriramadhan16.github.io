@@ -24,24 +24,24 @@ declare
 begin
   if not public.chat_is_verified() then
     raise exception 'Chat profile requires a verified Gmail account';
-  end;
+  end if;
 
   normalized := lower(trim(coalesce(p_username, '')));
   if normalized !~ '^[a-z0-9_]{3,24}$' then
     raise exception 'Invalid username';
-  end;
+  end if;
   if normalized in ('admin', 'administrator', 'fahri', 'fahristudio', 'owner', 'system', 'moderator', 'support') then
     raise exception 'Reserved username';
-  end;
+  end if;
   if exists (
     select 1 from public.chat_profiles p
     where p.username_normalized = normalized and p.user_id <> auth.uid()
   ) then
     raise exception 'Username already in use';
-  end;
+  end if;
 
   safe_name := btrim(coalesce(nullif(p_display_name, ''), normalized));
-  if char_length(safe_name) > 50 then raise exception 'Display name is too long'; end;
+  if char_length(safe_name) > 50 then raise exception 'Display name is too long'; end if;
   safe_color := case
     when coalesce(p_avatar_color, '') ~ '^#[0-9A-Fa-f]{6}$' then p_avatar_color
     else '#046ab0'
@@ -99,7 +99,7 @@ as $$
 begin
   if not public.chat_is_admin() then
     raise exception 'Admin access required';
-  end;
+  end if;
 
   return query
   select
@@ -150,18 +150,18 @@ declare
   candidate_created_at timestamptz;
   current_created_at timestamptz;
 begin
-  if not public.chat_is_verified() then raise exception 'Chat access requires verification'; end;
+  if not public.chat_is_verified() then raise exception 'Chat access requires verification'; end if;
   select c.visitor_id into room_owner
   from public.chat_conversations c
   where c.id = p_conversation_id;
-  if room_owner is null then raise exception 'Conversation not found'; end;
+  if room_owner is null then raise exception 'Conversation not found'; end if;
   if not public.chat_is_admin() and room_owner <> auth.uid() then
     raise exception 'Not authorized for this conversation';
-  end;
+  end if;
   select m.conversation_id into message_room
   from public.chat_messages m
   where m.id = p_message_id;
-  if message_room <> p_conversation_id then raise exception 'Message is not in this conversation'; end;
+  if message_room <> p_conversation_id then raise exception 'Message is not in this conversation'; end if;
 
   select m.created_at into candidate_created_at
   from public.chat_messages m where m.id = p_message_id;
@@ -198,21 +198,21 @@ declare
   room_owner uuid;
   rate_row public.chat_rate_limits%rowtype;
 begin
-  if not public.chat_is_verified() then raise exception 'Chat access requires verification'; end;
+  if not public.chat_is_verified() then raise exception 'Chat access requires verification'; end if;
   if char_length(btrim(coalesce(p_body, ''))) not between 1 and 2000 then
     raise exception 'Message must contain 1 to 2000 characters';
-  end;
+  end if;
 
   select c.visitor_id into room_owner
   from public.chat_conversations c
   where c.id = p_conversation_id;
-  if room_owner is null then raise exception 'Conversation not found'; end;
+  if room_owner is null then raise exception 'Conversation not found'; end if;
   if not public.chat_is_admin() and room_owner <> auth.uid() then
     raise exception 'Not authorized for this conversation';
-  end;
+  end if;
   if public.chat_is_admin() and room_owner = auth.uid() then
     raise exception 'Admin cannot send to a conversation owned by admin';
-  end;
+  end if;
 
   select m.* into saved
   from public.chat_messages m
@@ -221,9 +221,9 @@ begin
   if found then
     if saved.conversation_id <> p_conversation_id or saved.body <> btrim(p_body) then
       raise exception 'Client message id is already used with different data';
-    end;
+    end if;
     return saved;
-  end;
+  end if;
 
   select * into rate_row
   from public.chat_rate_limits
@@ -242,7 +242,7 @@ begin
     update public.chat_rate_limits
     set sent_count = sent_count + 1
     where user_id = auth.uid();
-  end;
+  end if;
 
   insert into public.chat_messages(conversation_id, sender_id, client_message_id, body)
   values (p_conversation_id, auth.uid(), p_client_message_id, btrim(p_body))

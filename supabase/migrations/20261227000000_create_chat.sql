@@ -95,8 +95,8 @@ as $$
 declare
   room_id uuid;
 begin
-  if not public.chat_is_verified() then raise exception 'Chat access requires a verified Gmail account'; end;
-  if public.chat_is_admin() then raise exception 'Admin must select an existing conversation'; end;
+  if not public.chat_is_verified() then raise exception 'Chat access requires a verified Gmail account'; end if;
+  if public.chat_is_admin() then raise exception 'Admin must select an existing conversation'; end if;
   insert into public.chat_conversations(visitor_id)
   values (auth.uid())
   on conflict (visitor_id) do update set visitor_id = excluded.visitor_id
@@ -119,21 +119,21 @@ declare
   saved public.chat_messages;
   room_owner uuid;
 begin
-  if not public.chat_is_verified() then raise exception 'Chat access requires verification'; end;
+  if not public.chat_is_verified() then raise exception 'Chat access requires verification'; end if;
   if char_length(btrim(coalesce(p_body, ''))) not between 1 and 2000 then
     raise exception 'Message must contain 1 to 2000 characters';
-  end;
+  end if;
 
   select c.visitor_id into room_owner
   from public.chat_conversations c
   where c.id = p_conversation_id;
-  if room_owner is null then raise exception 'Conversation not found'; end;
+  if room_owner is null then raise exception 'Conversation not found'; end if;
   if not public.chat_is_admin() and room_owner <> auth.uid() then
     raise exception 'Not authorized for this conversation';
-  end;
+  end if;
   if public.chat_is_admin() and room_owner = auth.uid() then
     raise exception 'Admin cannot send to a conversation owned by admin';
-  end;
+  end if;
 
   select m.* into saved
   from public.chat_messages m
@@ -142,9 +142,9 @@ begin
   if found then
     if saved.conversation_id <> p_conversation_id or saved.body <> btrim(p_body) then
       raise exception 'Client message id is already used with different data';
-    end;
+    end if;
     return saved;
-  end;
+  end if;
 
   insert into public.chat_messages(conversation_id, sender_id, client_message_id, body)
   values (p_conversation_id, auth.uid(), p_client_message_id, btrim(p_body))
