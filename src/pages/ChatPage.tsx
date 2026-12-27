@@ -175,7 +175,7 @@ export function ChatPage() {
     setError('')
     const chosenUsername = username.trim()
     if (!isValidChatUsername(chosenUsername)) {
-      setError('Masukkan username 3–24 karakter.')
+      setError('Username 3–24 karakter: huruf, angka, atau garis bawah; hindari nama yang dicadangkan.')
       return
     }
     const { error: profileError } = await client.rpc('chat_complete_profile', {
@@ -440,6 +440,10 @@ export function ChatPage() {
     if (client) await client.auth.signOut()
   }
 
+  function cancelChat() {
+    location.replace('#/home')
+  }
+
   useEffect(() => {
     const el = threadRef.current
     if (el) el.scrollTop = el.scrollHeight
@@ -617,8 +621,7 @@ export function ChatPage() {
           label={authMode === 'verify' ? 'Verify Gmail' : 'Chat with Fahri'}
           close={() => {
             setAuthOpen(false)
-            history.replaceState(null, '', '#/projects')
-            location.hash = '#/projects'
+            cancelChat()
           }}
         >
           {!client ? (
@@ -680,7 +683,7 @@ export function ChatPage() {
                   <button type="button" className="pill" onClick={() => { setError(''); setAuthMode('signin') }}>Sign in</button>
                 </>
               )}
-              <button type="button" className="pill" onClick={() => setAuthOpen(false)}>Cancel</button>
+              <button type="button" className="pill" onClick={cancelChat}>Cancel</button>
             </form>
           )}
         </Modal>

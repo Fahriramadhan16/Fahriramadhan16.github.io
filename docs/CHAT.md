@@ -73,9 +73,10 @@ In `Authentication -> Email Templates -> Confirm signup`:
 - Use the six-digit `{{ .Token }}` template variable.
 - Configure custom SMTP before real Gmail delivery testing.
 
-Add an exact-Gmail Before User Created auth hook. It must accept only email addresses
-whose domain is exactly `gmail.com`; reject subdomains and deceptive provider strings.
-Do not hardcode the owner email or assign a role in frontend metadata.
+In `Authentication -> Hooks -> Before User Created`, select the existing Postgres
+function `public.chat_before_user_created(jsonb)`. It accepts exact `gmail.com`
+addresses only when the provider is `email` and the user is not anonymous. Do not
+hardcode the owner email or assign a role in frontend metadata.
 
 The first registered account is never automatically admin.
 
