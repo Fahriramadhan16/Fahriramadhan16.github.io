@@ -14,3 +14,5 @@ coverage/
 .playwright/
 test-results/
 scripts/__pycache__/
+supabase/.temp/
+supabase/.branches/
