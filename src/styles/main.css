@@ -2514,3 +2514,23 @@ dialog.wide {
   .chat-auth input { font-size: 16px; min-width: 0; }
   .chat-auth .pill { min-height: 44px; white-space: normal; }
 }
+
+.chat-auth .chat-pass-link {
+  min-height: 44px;
+  padding: 4px 2px;
+  justify-self: end;
+  background: transparent;
+  border: 0;
+  color: var(--accent);
+  font: inherit;
+  font-size: .92rem;
+  font-weight: 600;
+  text-underline-offset: .24em;
+  text-decoration: underline;
+  cursor: pointer;
+}
+.chat-auth .chat-pass-link:disabled { opacity: .65; cursor: wait; }
+.chat-password .chat-pass-link { justify-self: center; }
+.chat-password .pill { min-height: 44px; white-space: normal; }
+.chat-password .chat-gmail-note { margin: 0; line-height: 1.5; }
+.chat-inbox-title .circle { width: 44px; height: 44px; }

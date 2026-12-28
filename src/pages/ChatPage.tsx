@@ -1,3 +1,4 @@
+import { ChatPassword } from '../components/ChatPassword'
 import { chatAuthMessage } from '../utils/chatAuthMessage'
 import { useEffect, useRef, useState } from 'react'
 import { createClient, type SupabaseClient, type User } from '@supabase/supabase-js'
@@ -40,6 +41,7 @@ export function ChatPage() {
   const [user, setUser] = useState<User | null>(null)
   const [role, setRole] = useState<'visitor' | 'admin' | null>(null)
   const [loading, setLoading] = useState(true)
+  const [passwordPanel, setPasswordPanel] = useState<'recover' | 'change' | null>(null)
   const [authOpen, setAuthOpen] = useState(false)
   const [authMode, setAuthMode] = useState<AuthMode>('signin')
   const [email, setEmail] = useState('')
@@ -120,6 +122,8 @@ export function ChatPage() {
       if (!active) return
       setUser(session?.user ?? null)
       if (!session?.user) {
+        setPasswordPanel(null)
+        setProfileOpen(false)
         resetPendingSend(); messageLoadRef.current += 1
         setRole(null)
         setMessages([])
@@ -537,6 +541,23 @@ export function ChatPage() {
     if (client) await client.auth.signOut()
   }
 
+  async function passwordSaved(address: string) {
+    if (user && client) {
+      const { error: failure } = await client.auth.signOut({ scope: 'local' })
+      if (failure) {
+        setPasswordPanel(null)
+        setError('Sandi tersimpan. Silakan keluar lalu masuk kembali dengan sandi baru.')
+        return
+      }
+    }
+    setPasswordPanel(null)
+    setProfileOpen(false)
+    switchAuth('signin')
+    setEmail(address)
+    setAuthOpen(true)
+    setNotice('Sandi Chat berhasil diperbarui. Silakan masuk dengan sandi baru.')
+  }
+
   function cancelChat() {
     location.replace('#/home')
   }
@@ -569,6 +590,9 @@ export function ChatPage() {
               <div className="chat-inbox-title">
                 <strong>Inbox</strong>
                 <span className="chat-admin-chip">Admin</span>
+                <button type="button" className="circle" aria-label="Ganti sandi admin" title="Ganti sandi" onClick={() => setPasswordPanel('change')}>
+                  <Settings size={18} />
+                </button>
               </div>
               <label className="chat-search">
                 <span className="sr">Search chats</span>
@@ -709,11 +733,25 @@ export function ChatPage() {
             </label>
             {error && <p className="chat-error" role="alert">{error}</p>}
             <button type="submit" className="pill bright">Simpan profil</button>
+            <button type="button" className="pill" onClick={() => { setProfileOpen(false); setPasswordPanel('change') }}>Ganti sandi</button>
           </form>
         </Modal>
       )}
 
-      {authOpen && (
+      {passwordPanel && (passwordPanel === 'recover' ? !user : !!user) && (
+        <ChatPassword
+          key={user?.id ?? 'recover'}
+          account={user}
+          initialEmail={email}
+          close={() => {
+            setPasswordPanel(null)
+            if (role === 'visitor') setProfileOpen(true)
+          }}
+          done={passwordSaved}
+        />
+      )}
+
+      {authOpen && !passwordPanel && (
         <Modal
           label={authMode === 'verify' ? 'Verify Gmail' : 'Chat with Fahri'}
           close={() => {
@@ -780,6 +818,10 @@ export function ChatPage() {
               {error && <p className="chat-error" role="alert">{error}</p>}
               {authMode === 'signin' ? (
                 <>
+                  <button type="button" className="chat-pass-link" disabled={submitting} onClick={() => {
+                    switchAuth('signin')
+                    setPasswordPanel('recover')
+                  }}>Lupa sandi?</button>
                   <button type="submit" className="pill bright" disabled={submitting}>{submitting ? "Memproses…" : "Sign in"}</button>
                   <button type="button" className="pill" disabled={submitting} onClick={() => switchAuth('signup')}>Create account</button>
                 </>
