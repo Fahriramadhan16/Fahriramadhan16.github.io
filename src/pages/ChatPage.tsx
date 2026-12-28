@@ -1,3 +1,6 @@
+import { ChatBubble, useChatPeer } from '../components/ChatBubble'
+import { composerKey } from '../utils/chatInteractions'
+import { soundService } from '../services/audio'
 import { ChatPassword } from '../components/ChatPassword'
 import { chatAuthMessage } from '../utils/chatAuthMessage'
 import { useEffect, useRef, useState } from 'react'
@@ -8,6 +11,7 @@ import { Modal } from '../components/MediaViewer'
 import { isChatGmailAddress, isValidChatUsername } from '../utils/chat'
 
 type ChatMessage = {
+  deleted_at?: string | null
   id: string
   conversation_id: string
   body: string
@@ -58,7 +62,20 @@ export function ChatPage() {
   const [inbox, setInbox] = useState<InboxRow[]>([])
   const [selectedInbox, setSelectedInbox] = useState<InboxRow | null>(null)
   const [profileOpen, setProfileOpen] = useState(false)
-  const [profileDisplayName, setProfileDisplayName] = useState('')
+  const peer = useChatPeer(client, conversationId, user?.id)
+  const [handle, setHandle] = useState('')
+  const recentBell = useRef(0)
+  const inboxTimes = useRef<Map<string, number> | null>(null)
+  const roomTimes = useRef(new Map<string, number>())
+  const notified = useRef(new Map<string, number>())
+  function ring(room: string, stamp: number) {
+    if (stamp <= (notified.current.get(room) ?? 0)) return
+    notified.current.set(room, stamp)
+    const now = Date.now()
+    if (now - recentBell.current < 1100) return
+    recentBell.current = now
+    soundService.play('chatBell')
+  }
   const [mobileThreadOpen, setMobileThreadOpen] = useState(false)
   const [search, setSearch] = useState('')
   const [resendSeconds, setResendSeconds] = useState(0)
@@ -136,6 +153,11 @@ export function ChatPage() {
         setInboxFailed(false)
         setMobileThreadOpen(false)
         setSearch('')
+        setHandle('')
+        inboxTimes.current = null
+        roomTimes.current.clear()
+        notified.current.clear()
+        setUsername('')
         setInbox([])
         setSelectedInbox(null)
         setDraft('')
@@ -198,15 +220,19 @@ export function ChatPage() {
           p_username: metadataUsername,
           p_display_name: metadataUsername,
         })
-        if (!completeError) return
+        if (!completeError) {
+          setHandle(metadataUsername.toLowerCase())
+          setUsername(metadataUsername.toLowerCase())
+          return
+        }
         setError(/username already|duplicate key/i.test(completeError.message) ? 'Username sudah digunakan. Pilih nama lain.' : 'Periksa nama pengguna dan coba kembali.')
       }
-      setProfileDisplayName(metadataUsername || '')
+      setUsername(metadataUsername || '')
       setProfileOpen(true)
     } else {
       const profile = data as { username?: string; display_name?: string }
       if (profile.username) setUsername(profile.username)
-      if (profile.display_name) setProfileDisplayName(profile.display_name)
+      setHandle(profile.username || '')
     }
   }
 
@@ -220,10 +246,14 @@ export function ChatPage() {
     }
     const { error: profileError } = await client.rpc('chat_complete_profile', {
       p_username: chosenUsername,
-      p_display_name: profileDisplayName.trim() || chosenUsername,
+      p_display_name: chosenUsername,
     })
     if (profileError) setError(/username already|duplicate key/i.test(profileError.message) ? 'Username sudah digunakan. Pilih nama lain.' : 'Periksa nama pengguna dan coba kembali.')
-    else setProfileOpen(false)
+    else {
+      setHandle(chosenUsername.toLowerCase())
+      setUsername(chosenUsername.toLowerCase())
+      setProfileOpen(false)
+    }
   }
 
   async function loadInbox() {
@@ -234,13 +264,24 @@ export function ChatPage() {
     setInboxFailed(Boolean(inboxError))
     if (inboxError) return
     const rows = (data ?? []) as InboxRow[]
+    // Reconcile the unread list when the WebSocket missed an insert.
+    const previous = inboxTimes.current
+    inboxTimes.current = new Map(rows.map(row => [row.conversation_id, Date.parse(row.last_activity_at)]))
+    if (previous) {
+      for (const row of rows) {
+        const stamp = Date.parse(row.last_activity_at)
+        if (row.unread_count > 0 && stamp > (previous.get(row.conversation_id) ?? 0)) {
+          ring(row.conversation_id, stamp)
+        }
+      }
+    }
     setInbox(rows)
     setSelectedInbox(current => current &&
       (rows.find(row => row.conversation_id === current.conversation_id) ?? current))
   }
 
   async function markSeen(id: string, messageId: string) {
-    if (!client || document.visibilityState !== 'visible' || lastRead.current === messageId) return
+    if (!client || document.visibilityState !== 'visible' || !document.hasFocus() || lastRead.current === messageId) return
     const { error: failure } = await client.rpc('chat_mark_read', {
       p_conversation_id: id, p_message_id: messageId,
     })
@@ -277,7 +318,7 @@ export function ChatPage() {
     const requestId = ++messageLoadRef.current
     const { data, error: queryError } = await client
       .from('chat_messages')
-      .select('id,conversation_id,body,sender_id,created_at,client_message_id')
+      .select('id,conversation_id,body,sender_id,created_at,client_message_id,deleted_at')
       .eq('conversation_id', id)
       .order('created_at', { ascending: false })
       .order('id', { ascending: false })
@@ -286,8 +327,15 @@ export function ChatPage() {
     if (queryError) setError('Chat belum bisa dimuat. Periksa koneksi lalu muat ulang halaman.')
     else {
       const loaded = [...((data ?? []) as ChatMessage[])].reverse()
+      const latest = loaded[loaded.length - 1]
+      const previous = roomTimes.current.get(id)
+      const stamp = latest ? Date.parse(latest.created_at) : 0
+      roomTimes.current.set(id, Math.max(previous ?? 0, stamp))
+      if (role === 'visitor' && previous !== undefined && stamp > previous &&
+          latest && latest.sender_id !== user?.id && !latest.deleted_at) ring(id, stamp)
       setMessages((current) => {
-        const merged = [...loaded]
+        const merged = loaded.map(row =>
+          current.find(m => m.id === row.id && m.deleted_at) ?? row)
         for (const message of current) {
           if (
             message.conversation_id === id &&
@@ -337,6 +385,9 @@ export function ChatPage() {
         (payload) => {
           if (!active) return
             const incoming = payload.new as ChatMessage
+            if (incoming.sender_id !== user.id && !incoming.deleted_at) {
+              ring(incoming.conversation_id, Date.parse(incoming.created_at))
+            }
           const isActiveRoom = Boolean(conversationId) && incoming.conversation_id === conversationId
           if (isActiveRoom) {
             setMessages((current) => {
@@ -360,6 +411,15 @@ export function ChatPage() {
           if (role === 'admin') void loadInbox()
         },
       )
+      .on('postgres_changes', {
+        event: 'UPDATE', schema: 'public', table: 'chat_messages',
+        ...(role === 'visitor' && conversationId ? { filter: 'conversation_id=eq.' + conversationId } : {}),
+      }, payload => {
+        const m = payload.new as ChatMessage
+        if (!active || !m.deleted_at) return
+        if (m.conversation_id === conversationId) applyRemoval(m.id, m.deleted_at)
+        if (role === 'admin') void loadInbox()
+      })
       .subscribe((status) => {
         if (status === 'SUBSCRIBED') refresh()
       })
@@ -522,6 +582,20 @@ export function ChatPage() {
     }
   }
 
+  async function removeMessage(message: ChatMessage) {
+    if (!client || message.sender_id !== user?.id || conversationId !== message.conversation_id) return false
+    const { data, error: failure } = await client.rpc('chat_remove_own', { p_message_id: message.id })
+    if (failure || !data) return false
+    applyRemoval(message.id, data)
+    if (role === 'admin') void loadInbox()
+    return true
+  }
+
+  function applyRemoval(id: string, stamp: string) {
+    setMessages(current => current.map(m => m.id === id
+      ? { ...m, body: 'Pesan dihapus', deleted_at: stamp } : m))
+  }
+
   async function sendMessage() {
     if (!client || sending || !draft.trim() || (role === 'admin' && !conversationId)) return
     setError('')
@@ -619,7 +693,7 @@ export function ChatPage() {
           <div className={'chat-admin-shell' + (mobileThreadOpen ? ' mobile-thread-open' : '')}>
             <aside className="chat-inbox">
               <div className="chat-inbox-title">
-                <strong>Inbox</strong>
+                <div className="chat-identity"><strong>Inbox</strong><small>{handle}</small></div>
                 <span className="chat-admin-chip">Admin</span>
                 <button type="button" className="circle" aria-label="Muat ulang inbox" title="Muat ulang inbox" onClick={() => void loadInbox()}>
                   <RefreshCw size={18} />
@@ -655,10 +729,10 @@ export function ChatPage() {
                         className="chat-avatar small"
                         style={{ backgroundColor: row.visitor_avatar_color + '24', color: row.visitor_avatar_color }}
                       >
-                        {row.visitor_avatar_initial}
+                        {row.visitor_username.slice(0, 1).toUpperCase()}
                       </span>
                       <span className="chat-inbox-copy">
-                        <strong>{row.visitor_display_name}</strong>
+                        <strong>{row.visitor_username}</strong>
                         <small>{row.preview || 'No messages yet'}</small>
                       </span>
                       {row.unread_count > 0 && <b className="chat-unread">{row.unread_count}</b>}
@@ -681,11 +755,11 @@ export function ChatPage() {
                   <ArrowLeft size={18} />
                 </button>
                 <div className="chat-avatar">
-                  {selectedInbox?.visitor_avatar_initial || 'FR'}
+                  {(peer?.peer_username || selectedInbox?.visitor_username)?.slice(0, 1).toUpperCase() || 'FR'}
                 </div>
                 <div className="chat-peer">
-                  <strong>{selectedInbox?.visitor_display_name || 'Select a conversation'}</strong>
-                  <span>{selectedInbox?.visitor_username ? '@' + selectedInbox.visitor_username : 'Inbox admin'}</span>
+                  <strong>{peer?.peer_username || selectedInbox?.visitor_username || 'Select a conversation'}</strong>
+                  <span>{selectedInbox ? 'Percakapan pribadi' : 'Inbox admin'}</span>
                 </div>
                 <button type="button" className="circle" aria-label="Logout" onClick={() => void logout()}>
                   <LogOut size={18} />
@@ -695,18 +769,13 @@ export function ChatPage() {
                 <>
                   <div className="chat-thread" ref={threadRef}>
                     {messages.map((message) => (
-                      <div
-                        key={message.id}
-                        className={'chat-bubble' + (message.sender_id === user.id ? ' own' : '')}
-                      >
-                        <span>{message.body}</span>
-                        <time>{new Date(message.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</time>
-                      </div>
+                      <ChatBubble key={message.id} message={message} own={message.sender_id === user.id}
+                        peer={peer} remove={() => removeMessage(message)} />
                     ))}
                   </div>
                   {error && <div className="chat-error" role="alert">{error}</div>}
                   <form className="chat-composer" onSubmit={(event) => { event.preventDefault(); void sendMessage() }}>
-                    <textarea value={draft} onChange={(event) => setDraft(event.target.value)} placeholder="Write a reply..." rows={1} maxLength={2000} />
+                    <textarea onKeyDown={composerKey} value={draft} onChange={(event) => setDraft(event.target.value)} placeholder="Write a reply..." rows={1} maxLength={2000} />
                     <button type="submit" className="chat-send" aria-label="Send reply" disabled={sending || !draft.trim()}>
                       <Send size={19} />
                     </button>
@@ -720,12 +789,12 @@ export function ChatPage() {
         ) : (
           <div className="chat-thread-shell">
             <header className="chat-thread-header">
-              <div className="chat-avatar">FR</div>
+              <div className="chat-avatar">{peer?.peer_username?.slice(0, 1).toUpperCase() || 'FR'}</div>
               <div className="chat-peer">
-                <strong>{profileConfig.name}</strong>
-                <span><b className="owner-dot" /> Pemilik</span>
+                <strong>{peer?.peer_username || profileConfig.name}</strong>
+                <span><b className="owner-dot" /> Pemilik{handle && ' · Anda: ' + handle}</span>
               </div>
-              <button type="button" className="circle" aria-label="Pengaturan akun" onClick={() => setProfileOpen(true)}>
+              <button type="button" className="circle" aria-label="Pengaturan akun" onClick={() => { setUsername(handle || username); setProfileOpen(true) }}>
                 <Settings size={18} />
               </button>
               <button type="button" className="circle" aria-label="Logout" onClick={() => void logout()}>
@@ -736,15 +805,13 @@ export function ChatPage() {
               {messages.length === 0 ? (
                 <p className="chat-empty">Send your first message to Fahri</p>
               ) : messages.map((message) => (
-                <div key={message.id} className={'chat-bubble' + (message.sender_id === user.id ? ' own' : '')}>
-                  <span>{message.body}</span>
-                  <time>{new Date(message.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</time>
-                </div>
+                <ChatBubble key={message.id} message={message} own={message.sender_id === user.id}
+                        peer={peer} remove={() => removeMessage(message)} />
               ))}
             </div>
             {error && <div className="chat-error" role="alert">{error}</div>}
             <form className="chat-composer" onSubmit={(event) => { event.preventDefault(); void sendMessage() }}>
-              <textarea value={draft} onChange={(event) => setDraft(event.target.value)} placeholder="Type a message..." rows={1} maxLength={2000} />
+              <textarea onKeyDown={composerKey} value={draft} onChange={(event) => setDraft(event.target.value)} placeholder="Type a message..." rows={1} maxLength={2000} />
               <button type="submit" className="chat-send" aria-label="Send message" disabled={sending || !draft.trim()}>
                 <Send size={19} />
               </button>
@@ -765,14 +832,7 @@ export function ChatPage() {
                 onChange={(event) => setUsername(event.target.value)}
               />
             </label>
-            <label>
-              Nama tampilan
-              <input
-                value={profileDisplayName}
-                maxLength={50}
-                onChange={(event) => setProfileDisplayName(event.target.value)}
-              />
-            </label>
+            <p>Username ini menjadi nama tampilan Anda di percakapan.</p>
             {error && <p className="chat-error" role="alert">{error}</p>}
             <button type="submit" className="pill bright">Simpan profil</button>
             <button type="button" className="pill" onClick={() => { setProfileOpen(false); setPasswordPanel('change') }}>Ganti sandi</button>

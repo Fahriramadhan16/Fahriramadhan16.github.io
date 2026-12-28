@@ -2534,3 +2534,45 @@ dialog.wide {
 .chat-password .pill { min-height: 44px; white-space: normal; }
 .chat-password .chat-gmail-note { margin: 0; line-height: 1.5; }
 .chat-inbox-title .circle { width: 44px; height: 44px; }
+
+/* Chat identity and receipt controls */
+.chat-stamp {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 5px;
+  margin-top: 2px;
+  color: var(--muted);
+}
+.chat-stamp i, .chat-stamp button { display: inline-grid; place-items: center; }
+.chat-stamp button {
+  width: 34px;
+  height: 34px;
+  border: 0;
+  color: inherit;
+  background: transparent;
+  border-radius: 50%;
+  cursor: pointer;
+  margin-right: auto;
+}
+.chat-stamp button:hover, .chat-stamp button:focus-visible {
+  background: color-mix(in srgb, currentColor 10%, transparent);
+  color: var(--ink);
+}
+.chat-stamp .chat-seen { color: #1688ff; }
+.chat-bubble > span { white-space: pre-wrap; }
+.chat-bubble > em, .chat-identity small { font-size: .82rem; color: var(--muted); }
+.chat-identity { min-width: 0; flex: 1; }
+.chat-identity small, .chat-peer strong, .chat-peer span {
+  display: block;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.chat-peer { min-width: 0; }
+.chat-inbox-title { gap: 6px; }
+.chat-inbox-title .circle { flex-shrink: 0; }
+.chat-auth .chat-erase { background: #b62233; color: white; }
+@media (pointer: coarse) {
+  .chat-stamp button { width: 44px; height: 44px; }
+}

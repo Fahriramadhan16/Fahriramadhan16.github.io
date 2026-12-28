@@ -2,6 +2,7 @@
 import { siteConfig } from '../config/site.ts'
 
 export type SoundKind =
+  | 'chatBell'
   | 'tap'
   | 'nav'
   | 'switch'
@@ -61,6 +62,19 @@ export function clampVolume(value: number): number {
 }
 
 export function synthesize(rate: number, kind: SoundKind): Float32Array<ArrayBuffer> {
+  if (kind === 'chatBell') {
+    // A single struck bell with inharmonic partials and a short, soft attack.
+    const samples = new Float32Array(Math.ceil(rate * 0.68))
+    for (let i = 0; i < samples.length; i++) {
+      const t = i / rate
+      const phase = 2 * Math.PI * 824 * t
+      const envelope = Math.min(t / 0.006, 1, (samples.length - 1 - i) / (rate * 0.03))
+      samples[i] = envelope * (0.34 * Math.sin(phase) * Math.exp(-6 * t)
+        + 0.15 * Math.sin(phase * 2.016) * Math.exp(-9 * t)
+        + 0.06 * Math.sin(phase * 3.72) * Math.exp(-18 * t))
+    }
+    return samples
+  }
   if (kind === 'success' || kind === 'copy') {
     const duration = 0.095
     const f1 = kind === 'copy' ? 620 : 660
@@ -195,7 +209,7 @@ export class SoundService {
     if (options?.eventTimestamp !== undefined && options.eventTimestamp === this.lastTimestamp) {
       return false
     }
-    if (!options?.force && now - this.lastPlayedAt < siteConfig.sound.dedupeMs) {
+    if (kind !== 'chatBell' && !options?.force && now - this.lastPlayedAt < siteConfig.sound.dedupeMs) {
       return false
     }
 
