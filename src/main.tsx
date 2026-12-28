@@ -107,6 +107,9 @@ function usePrecisionPointer(): boolean {
 }
 
 function App() {
+  const [playerHost, setPlayerHost] = useState<HTMLDivElement | null>(null)
+  const [musicStarted, setMusicStarted] = useState(false)
+  useEffect(() => { if (playerHost) setMusicStarted(true) }, [playerHost])
   const demoData = useOptionalDemoData()
   const AdminDemoComp = useOptionalAdminDemo()
   const WhisperComp = useOptionalWhisperModal()
@@ -278,7 +281,8 @@ function App() {
           }}
         />
 
-        <AnimatePresence mode="wait" initial={false}>
+        {(musicStarted || playerHost) && <MusicPage host={playerHost} />}
+      <AnimatePresence mode="wait" initial={false}>
           <motion.main
             key={mainKey}
             tabIndex={-1}
@@ -298,7 +302,7 @@ function App() {
             ) : route.page === 'gallery' && showGallery ? (
               <GalleryPage items={activeGallery} categories={galleryCategories} zoom={zoom} />
             ) : route.page === 'music' ? (
-            <MusicPage />
+            <div ref={setPlayerHost} />
           ) : route.page === 'chat' && ENABLE_CHAT ? (
               <ChatPage />
             ) : route.page === 'admin-demo' && ENABLE_ADMIN_DEMO && AdminDemoComp ? (

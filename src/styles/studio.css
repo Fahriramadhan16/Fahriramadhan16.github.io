@@ -1,0 +1,60 @@
+.mu .mu-badge{display:inline-flex;vertical-align:middle;margin-left:10px;padding:4px 10px;font-size:.7rem;border:1px solid var(--border);border-radius:20px;letter-spacing:.04em}
+.mu .mu-deck{background:radial-gradient(ellipse at 18% 20%,#4c6895,transparent 58%),linear-gradient(125deg,#1b2a43,#101726 88%);border-radius:22px;box-shadow:0 10px 28px #11233e22}
+.mu .mu-deck:after{content:"";position:absolute;inset:-38%;z-index:-1;pointer-events:none;background:radial-gradient(ellipse at 64% 92%,#51abdf48,transparent 37%),radial-gradient(ellipse at 25% 10%,#ffb8864a,transparent 35%);animation:muSkyDrift 9s ease-in-out alternate infinite paused}
+.mu .is-live:after{animation-play-state:running}
+@keyframes muSkyDrift{to{transform:translate(13%,-7%) rotate(13deg)}}
+.mu .mu-sleeve{position:relative;isolation:isolate}
+.mu .mu-cover{position:absolute;left:0;width:82%;border-radius:6%;overflow:hidden;box-shadow:0 12px 27px #03091585,0 0 0 1px #ffffff38;transform-origin:left}
+.mu-cover svg{width:100%;height:auto;display:block}
+.mu .mu-disk{position:absolute;right:-1%;width:77%;height:77%;transition:right .7s cubic-bezier(.23,1,.32,1)}
+.mu .mu-disk.spin{right:-9%}
+.mu .mu-disk:after{content:"";border-radius:50%;background:radial-gradient(circle,#121723 5%,#f6c3a6 6%,#a4cae8 70%);width:37%;aspect-ratio:1}
+.mu .is-live .mu-player small svg{animation:muMeter .64s ease-in-out infinite alternate}
+@keyframes muMeter{to{transform:scaleY(.5)}}
+@media(max-width:680px){.mu .mu-sleeve{width:min(51vw,190px);max-width:none;margin:-10px auto}.mu .mu-deck{gap:16px;padding:20px 16px}}
+.ml{margin-top:16px;border-radius:18px;border:1px solid var(--border);overflow:hidden}
+.ml-bar{padding:10px 12px;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.ml-bar small{margin-left:auto}
+.ml fieldset{min-width:0;margin:0;border:none;padding:12px 16px}
+.ml fieldset p{margin:8px 0}
+.ml fieldset .ml-bar{padding:4px 0}
+.ml textarea{font:inherit;display:block;width:100%;color:var(--ink);background:var(--bg);border:1px solid var(--border);border-radius:12px;min-height:130px;padding:12px;resize:vertical}
+.ml .mu-line{position:relative;overflow:hidden}
+.ml label.mu-line:focus-within{outline:2px solid var(--ink)}
+.ml input[type=file]{position:absolute;inset:0;opacity:0;width:100%;cursor:pointer}
+.ml-scroll{position:relative;height:clamp(205px,33vh,320px);overflow:auto;scrollbar-width:thin;padding:clamp(80px,14vh,132px) 5%;background:radial-gradient(ellipse at 12% 75%,#33486d,transparent 75%),#101828;scrollbar-color:#90aece transparent;overscroll-behavior:contain}
+.mu .ml-scroll button{display:block;font-size:clamp(1.12rem,2.7vw,1.65rem);font-weight:680;text-align:left;letter-spacing:-.025em;line-height:1.35;white-space:pre-wrap;overflow-wrap:anywhere;width:95%;padding:10px 4px;background:none;border:none;color:#afbdd2;transform-origin:left;transition:transform .38s,color .24s}
+.mu .ml-scroll button[aria-current=true]{transform:scale(1.05);color:#a1b4cb}
+.ml-scroll span{transition:color .12s,text-shadow .15s}
+.ml-scroll .ml-lit{color:#aef7ff;text-shadow:0 0 18px #4ad8ff72}
+.mu .ml-scroll button:focus-visible{outline:2px solid #bceaff}
+.mn,.mn-restore{position:fixed;background:#0b0c10;color:#fff;border:1px solid #ffffff25;box-shadow:0 6px 25px #07142838;z-index:35}
+.mn{top:env(safe-area-inset-top,0px);left:0;right:0;width:min(400px,calc(100% - 12px));margin:auto;border-radius:0 0 21px 21px;overflow:hidden;isolation:isolate}
+.mn-bar,.mn-bar a,.mn-scrub,.mn button,.mn-restore,.mn i{display:flex;align-items:center}
+.mn-bar,.mn-scrub{padding:3px 7px 3px 13px}
+.mn-bar a,.mn-scrub input{min-width:0;flex:1}
+.mn-bar a{gap:10px;color:white;text-decoration:none;min-height:44px}
+.mn-bar span{min-width:0}
+.mn strong,.mn small{display:block;font-size:13px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;line-height:1.35}
+.mn small{font-size:11px;color:#bbc4d4}
+.mn button,.mn-restore{color:#fff;justify-content:center;width:44px;height:44px;cursor:pointer;border-radius:50%}
+.mn button{background:none;border:none}
+.mn button:hover,.mn-restore:hover{background:#343640}
+.mn :focus-visible,.mn-restore:focus-visible{outline:2px solid #9adfff;outline-offset:-3px}
+.mn-scrub{font:12px system-ui;gap:8px;font-variant-numeric:tabular-nums;padding-right:18px}
+.mn-scrub input{height:32px;accent-color:#b7dcff}
+.mn-progress{height:2px;background:#89dfff}
+.mn-restore{right:10px;top:calc(64px + env(safe-area-inset-top,0px))}
+.mn i{flex:none;justify-content:center;gap:2px;width:34px;height:34px;border-radius:10px;background:linear-gradient(135deg,#314a7a,#b8d4eb 47%,#efb9a0 60%,#354976 61%,#141824)}
+.mn b{width:2px;height:8px;border-radius:4px;background:white;box-shadow:0 1px 2px #07152769;animation:muMeter .48s alternate ease-in-out infinite paused}
+.mn b:nth-child(2){height:21px;animation-delay:-.37s}
+.mn b:nth-child(3){height:13px;animation-delay:-.12s}
+.mn b:nth-child(4){height:17px;animation-delay:-.26s}
+.mn .mn-live b{animation-play-state:running}
+body:has(>.mn){padding-top:calc(56px + env(safe-area-inset-top,0px))}
+body:has(>.mn) nav{top:calc(56px + env(safe-area-inset-top,0px))}
+body:has(>.mn .mn-scrub){padding-top:calc(106px + env(safe-area-inset-top,0px))}
+body:has(>.mn .mn-scrub) nav{top:calc(106px + env(safe-area-inset-top,0px))}
+@media (prefers-reduced-motion:reduce){
+  .mn b,.mu .mu-disk,.mu .mu-deck:after,.mu .mu-player small svg,.mu .ml-scroll button,.ml-scroll span{animation:none!important;transition:none!important}
+}

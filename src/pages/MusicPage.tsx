@@ -1,11 +1,18 @@
+import { Lyrics } from '../components/Lyrics'
+import { MusicArtwork } from '../components/MusicArtwork'
+import { motion, useReducedMotion } from 'motion/react'
+import { createPortal } from 'react-dom'
+import { MusicNotch } from '../components/MusicNotch'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { AudioLines, Check, ChevronDown, ChevronUp, Disc3, ListMusic, Music2, Pause, Play, Plus, RefreshCw, Repeat1, Search, SkipBack, SkipForward, Volume2, VolumeX } from 'lucide-react'
+import { AudioLines, Check, ChevronDown, ChevronUp, Disc3, ListMusic, Pause, Play, Plus, RefreshCw, Repeat1, Search, SkipBack, SkipForward, Volume2, VolumeX } from 'lucide-react'
 import { chatClient } from '../services/account'
 import { AddMusic } from '../components/AddMusic'
 import { clock, queueFor, type Track } from '../utils/music'
 import '../styles/music.css'
+import '../styles/studio.css'
 
-export function MusicPage() {
+export function MusicPage({host}:{host:HTMLDivElement | null}) {
+  const reduced=useReducedMotion()
   const [client] = useState(chatClient)
   const [tracks, setTracks] = useState<Track[]>([])
   const [role, setRole] = useState<'guest'|'visitor'|'admin'>('guest')
@@ -107,16 +114,24 @@ export function MusicPage() {
     await load()
     setMoving(false)
   }
+  function jump(time:number) {
+    if (!current || !audio.current) return
+    if (!selected) play(current)
+    audio.current.currentTime = Math.max(0,Math.min(current.seconds,time))
+    setElapsed(audio.current.currentTime)
+  }
   const total = current?.seconds || 0
   const pause = playing ? 'Jeda' : 'Putar'
-  return <section className="mu" aria-label="Music" lang="id">
+  return <>
     <audio ref={audio} preload="none" loop={repeat}
       onTimeUpdate={e => setElapsed(e.currentTarget.currentTime)}
       onPlaying={()=>setPlaying(true)} onPause={()=>setPlaying(false)}
       onEnded={()=>{setPlaying(false);step(1,true)}}
       onError={()=> {setPlaying(false); setIssue('Gagal memuat audio. Pilih lagu lain atau coba lagi.')}}/>
+    {host && createPortal(
+  <section className="mu" aria-label="Music" lang="id">
     <header className="mu-head">
-      <div><h2>Music</h2><p>Pilihan musik Fahri</p></div>
+      <div><h2>Music{admin && <small className="mu-badge">Studio</small>}</h2><p>Pilihan musik Fahri</p></div>
       <div className="mu-tools">
         {admin ? <>
           {tracks.length>1 && <button className="mu-line" onClick={()=>{reset();setEditing(!editing)}} aria-pressed={editing}>
@@ -126,11 +141,12 @@ export function MusicPage() {
         </> : role==='guest' && client && <a className="mu-line" href="#/chat?next=music">Login admin</a>}
       </div>
     </header>
-    <div className="mu-deck">
-      <div className="mu-sleeve" aria-hidden="true"><div className={'mu-disk'+(playing?' spin':'')}><Music2 size={32}/></div></div>
+    <motion.div className={'mu-deck'+(playing?' is-live':'')}
+      initial={reduced?false:{opacity:0,y:14}} animate={{opacity:1,y:0}} transition={{duration:.42}}>
+      <MusicArtwork playing={playing} track={current?.id}/>
       <div className="mu-player">
         <small><AudioLines size={16}/> {playing?'SEDANG DIPUTAR':selected?'PEMUTAR':'FAHRI STUDIO'}</small>
-        <h3>{current?.title || (loading?'Memuat musik…':failed?'Daftar belum tersedia':'Pilih lagu')}</h3>
+        <h3>{current?.title || (loading?'Memuat musik…':failed?'Daftar belum tersedia':tracks.length?'Pilih lagu':'Fahri Studio')}</h3>
         <p>{current ? current.artist + ' · ' + current.genre : tracks.length ? 'Pilih lagu dari daftar di bawah.' : 'Koleksi musik pribadi Fahri'}</p>
         <input className="mu-progress" type="range" aria-label="Posisi pemutaran" disabled={!selected || !total}
           min={0} max={total || 1} step={0.1} value={Math.min(total,elapsed)}
@@ -150,7 +166,9 @@ export function MusicPage() {
             onChange={e=>{setMuted(false);setVolume(e.target.valueAsNumber)}}/>
         </div>
       </div>
-    </div>
+    </motion.div>
+    {current && <Lyrics key={current.id} track={current} admin={admin} audio={audio}
+      seek={jump} elapsed={elapsed} playing={playing}/>}
     {issue && <p role="alert">{issue}</p>}
     <div className="mu-list-head">
       <h3>Daftar putar <span>{queue.length}</span></h3>
@@ -176,7 +194,9 @@ export function MusicPage() {
     <ol aria-label="Daftar lagu">
       {queue.map(t=>{
         const active = t.id === current?.id
-        return <li key={t.id} className={active?'mu-active':''}>
+        return <motion.li key={t.id} layout={reduced?false:'position'}
+          initial={reduced?false:{opacity:0,y:8}} animate={{opacity:1,y:0}}
+          transition={{duration:.24,delay:reduced?0:Math.min(6,queue.indexOf(t))*.035}} className={active?'mu-active':''}>
           <button className="mu-song" aria-label={(active && playing?'Jeda ':'Putar ')+t.title} onClick={()=>toggle(t)}>
             <small>{String(t.position).padStart(2,'0')}</small>
             <i>{playing && active?<AudioLines size={19}/>:<Play size={16}/>}</i>
@@ -190,11 +210,15 @@ export function MusicPage() {
             </select>
             <button disabled={moving||t.position===tracks.length} aria-label={'Turunkan '+t.title} onClick={()=>void move(t,t.position+1)}><ChevronDown size={18}/></button>
           </div>}
-        </li>
+        </motion.li>
       })}
     </ol>
     {admin && adding && <AddMusic genres={genres} close={()=>setAdding(false)} published={()=>{
       reset();setAdding(false);setNotice('Musik diterbitkan.');void load()
     }}/>}
-  </section>
+  </section>, host)}
+    {!host && current && selected && <MusicNotch track={current} playing={playing}
+      elapsed={elapsed} onToggle={()=>toggle(current)} next={()=>step(1)} previous={()=>step(-1)}
+      seek={jump} canSkip={queue.length>0} />}
+  </>
 }

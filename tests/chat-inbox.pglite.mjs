@@ -123,6 +123,21 @@ for(const n of [0,1,2,4]){
   await assert.rejects(move(third,1))
   await assert.rejects(q('delete from music_tracks'))
 }
+step='lyrics permissions'
+await as(3)
+const saveLrc = value => db.query('insert into music_lyrics (track_id,lrc) values ($1,$2) on conflict(track_id) do update set lrc=excluded.lrc',[third,value])
+await saveLrc('[00:00] QA')
+await saveLrc('[00:01] QA')
+await assert.rejects(saveLrc('x'.repeat(50001)))
+for (const role of [0,1,2,4]) {
+  await as(role)
+  assert.equal(await one('select lrc from music_lyrics'),'[00:01] QA')
+  await assert.rejects(saveLrc('denied'))
+  if(role) assert.equal((await q('delete from music_lyrics returning track_id')).length,0)
+}
+await as(3)
+assert.equal((await q('delete from music_lyrics returning track_id')).length,1)
+console.log('LYRICS_RLS_OK')
 console.log('MUSIC_ACL_ORDER_PASS')
 console.log('DB_PASS')
 }catch(e){console.log('FAIL',step,e.code,e.message.slice(0,140));process.exitCode=1}

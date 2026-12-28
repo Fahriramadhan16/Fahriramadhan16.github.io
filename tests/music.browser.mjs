@@ -16,7 +16,7 @@ try {
   page.setDefaultTimeout(8000)
   const issues=[]
   page.on('pageerror',err=>issues.push(err.name))
-  let catalog=[],uploads=0
+  let catalog=[],uploads=0,lrc=""
   const fixture=(title,genre,i)=>({id:'item'+i,title,genre,position:i,artist:'Fahri QA',object_name:i+'.wav',seconds:5,created_at:'2026-01-0'+i})
   await page.routeWebSocket('**/*',()=>{})
   await page.route('**/*',async r=>{
@@ -25,6 +25,10 @@ try {
     if(url.origin!==project)return r.abort()
     const last=url.pathname.split('/').at(-1)
     const json=data=>r.fulfill({status:200,json:data})
+    if(last==='music_lyrics'){
+      if(r.request().method()==='POST'){lrc=r.request().postDataJSON().lrc;return json({})}
+      return json(lrc?[{lrc}]:[])
+    }
     if(last==='music_tracks')return json(catalog)
     if(last==='token')return json({user:{id:'owner',email:'qa@example.invalid',user_metadata:{}},access_token:'mock-token',refresh_token:'mock',expires_in:3600,token_type:'bearer'})
     if(last==='chat_my_role')return json('admin')
@@ -44,7 +48,12 @@ try {
       return json('item3')
     }
     if(url.pathname.includes('/storage/v1/object/public/fahri-music/'))
-      return r.fulfill({status:200,contentType:'audio/wav',body:wav})
+      {
+      const range=req.headers().range
+      const start=Number(range?.match(/bytes=(\d+)/)?.[1] || 0)
+      return r.fulfill({status:range?206:200,contentType:'audio/wav',body:wav.subarray(start),
+        headers:{'accept-ranges':'bytes',...(range?{'content-range':'bytes '+start+'-'+(wav.length-1)+'/'+wav.length}:{})}})
+    }
     if(req.method()==='POST' && url.pathname.includes('/storage/v1/object/fahri-music/')){
       uploads++;return json({Key:'test'})
     }
@@ -86,6 +95,26 @@ try {
   await page.getByLabel('Volume musik').press('Home')
   await page.getByLabel('Volume musik').press('End')
   assert.equal(await page.locator('audio').evaluate(a=>a.volume),1)
+  await btn('Putar Beta').click()
+  const player=await page.locator('audio').elementHandle()
+  await page.evaluate(()=>location.hash='#/gallery')
+  await page.locator('.mn').waitFor()
+  assert(await player.evaluate(a=>a.isConnected && !a.paused))
+  await btn('Kontrol tambahan').click()
+  await page.locator('.mn-scrub').waitFor()
+  for(const width of [320,360,390,768,1440]){
+    await page.setViewportSize({width,height:720})
+    const fit=await page.locator('.mn').evaluate(el=>el.scrollWidth-el.clientWidth)
+    assert(fit<=1)
+  }
+  await page.setViewportSize({width:360,height:720})
+  assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false)
+  await btn('Jeda').click()
+  await btn('Sembunyikan pemutar mini').click()
+  await btn('Tampilkan pemutar mini').click()
+  await page.getByRole('link',{name:'Kembali ke Music'}).click()
+  await page.locator('.mu').waitFor()
+  assert(await player.evaluate(a=>a.isConnected && a.paused))
   await page.getByRole('link',{name:'Login admin'}).click()
   await page.locator('input[type=email]').fill('qaowner@gmail.com')
   await page.locator('input[type=password]').fill('qa-fixture-1000')
@@ -106,6 +135,32 @@ try {
   await btn('Unggah dan terbitkan').click()
   await btn('Putar Gamma').waitFor()
   assert.equal(uploads,1)
+  await btn('Tambah lirik').click()
+  await page.locator('#lyric-input').fill('[00:00]qa <00:01.20>one\n[00:02]qa two')
+  await btn('Simpan lirik').click()
+  await btn('Edit lirik').waitFor()
+  assert(lrc.includes('qa two'))
+  await btn('qa two').click()
+  await page.locator('.ml-lit').filter({hasText:'qa two'}).waitFor()
+  assert(Math.abs(await player.evaluate(a=>a.currentTime)-2)<.1)
+  await btn('qa one').click()
+  await page.locator('.ml-lit').filter({hasText:'qa'}).waitFor()
+  assert.equal(await page.locator('.ml-lit').count(),1)
+  await btn('Putar Beta').click()
+  await page.locator('.ml-lit').filter({hasText:'one'}).waitFor()
+  await btn('Jeda').click()
+  await btn('Edit lirik').click()
+  const editor=page.locator('#lyric-input')
+  await editor.fill('[00:00]qa test')
+  await editor.evaluate(el=>el.setSelectionRange(10,10))
+  await btn('Tandai kata').click()
+  assert.match(await editor.inputValue(),/qa <00:0[1-4]\.\d{2}>test/)
+  await editor.fill('qa test')
+  await btn('Tandai waktu').click()
+  assert.match(await editor.inputValue(),/^\[00:0[1-4]\.\d{2}\]qa test/)
+  await btn('Batal').click()
+  console.log('LYRICS_SEEK_SYNC_PASS')
+  assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false)
   assert.deepEqual(issues,[])
   console.log('MUSIC_FLOW_OK')
 }finally{await b.close()}
