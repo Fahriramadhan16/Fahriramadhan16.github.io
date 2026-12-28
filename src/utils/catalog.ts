@@ -20,7 +20,7 @@ export function toggleCategory(active: readonly string[], key: string): string[]
 }
 
 export type Route = {
-  page: 'home' | 'projects' | 'gallery' | 'chat' | 'admin-demo'
+  page: 'home' | 'projects' | 'gallery' | 'music' | 'chat' | 'admin-demo'
   detail?: Project
   slug?: string
   active: string[]
@@ -48,7 +48,7 @@ export function readRoute(
     mode === 'demo' && catalog.demoFilters ? catalog.demoFilters : catalog.proFilters
   const requestedFilters = params.getAll('filter')
   const page: Route['page'] =
-    section === 'home' || section === 'gallery' || section === 'chat'
+    section === 'home' || section === 'gallery' || section === 'music' || section === 'chat'
       ? section
       : section === 'admin-demo' && allowDemo
         ? 'admin-demo'
@@ -80,7 +80,7 @@ export function projectLink(
 }
 
 export function pageLink(
-  page: 'home' | 'projects' | 'gallery' | 'chat' | 'admin-demo',
+  page: 'home' | 'projects' | 'gallery' | 'music' | 'chat' | 'admin-demo',
   mode: CatalogMode = 'pro',
 ): string {
   return '#/' + page + (mode === 'demo' && page !== 'admin-demo' ? '?mode=demo' : '')

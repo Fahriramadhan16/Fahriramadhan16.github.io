@@ -4,6 +4,7 @@ import {
   AudioLines,
   ChevronDown,
   FolderClosed,
+  Music2,
   House,
   Image as GalleryIcon,
   Mail,
@@ -25,6 +26,7 @@ const ICONS = {
   home: House,
   projects: FolderClosed,
   gallery: GalleryIcon,
+  music: Music2,
 } as const
 
 export function Navbar({

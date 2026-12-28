@@ -12,6 +12,15 @@ const uid=i=>'00000000-0000-4000-8000-00000000000'+i
 let step='schema'
 try{
 await db.exec("create role anon;create role authenticated;create role supabase_auth_admin;create schema auth;create publication supabase_realtime;create table auth.users(id uuid primary key,email text,email_confirmed_at timestamptz,is_anonymous bool default false,raw_app_meta_data jsonb default '{\"provider\":\"email\"}');create function auth.uid() returns uuid language sql stable as $$ select nullif(current_setting('request.jwt.claim.sub',true),'')::uuid $$;grant usage on schema auth to authenticated;")
+// Local stand-in for Supabase Storage. No live audio or user sessions are used.
+await db.exec(`
+  create schema storage;
+  create table storage.buckets(id text primary key,name text,public boolean,file_size_limit bigint,allowed_mime_types text[]);
+  create table storage.objects(bucket_id text, name text);
+  alter table storage.objects enable row level security;
+  grant usage on schema storage to anon,authenticated;
+  grant select,insert,delete on storage.objects to anon,authenticated;
+`)
 for (const file of fs.readdirSync('supabase/migrations').filter(x=>x.endsWith('.sql')).sort()){
 step=file
 await db.exec(fs.readFileSync('supabase/migrations/'+file,'utf8').replace('create extension if not exists pgcrypto;',''))
@@ -91,6 +100,30 @@ await as(1);assert.equal((await q('select * from chat_messages')).length,2)
 step='rate'
 for(let i=0;i<9;i++)await send(a,crypto.randomUUID())
 await assert.rejects(send(a,crypto.randomUUID()))
+step='music'
+const file = n=>uid(n)+'.mp3'
+const publish = n=>db.query('select music_publish($1,$2,$3,$4,123) as id',['Track '+n,'Test','QA',file(n)]).then(x=>x.rows[0].id)
+const upload = n=>db.query("insert into storage.objects values ('fahri-music',$1)",[file(n)])
+const move = (id,n)=>db.query('select music_move($1,$2)',[id,n])
+await as(3)
+await assert.rejects(publish(1))
+await assert.rejects(db.query("insert into storage.objects values ('fahri-music','bad.html')"))
+for(const n of [1,2,3]) { await upload(n); await publish(n) }
+const third = await one('select id from music_tracks where position=3')
+await move(third,1)
+const list = async()=> (await q('select title from music_tracks order by position')).map(t=>t.title)
+assert.deepEqual(await list(),['Track 3','Track 1','Track 2'])
+await assert.rejects(move(third,5))
+await move(third,3)
+for(const n of [0,1,2,4]){
+  await as(n)
+  assert.deepEqual(await list(),['Track 1','Track 2','Track 3'])
+  await assert.rejects(upload(4))
+  await assert.rejects(publish(4))
+  await assert.rejects(move(third,1))
+  await assert.rejects(q('delete from music_tracks'))
+}
+console.log('MUSIC_ACL_ORDER_PASS')
 console.log('DB_PASS')
 }catch(e){console.log('FAIL',step,e.code,e.message.slice(0,140));process.exitCode=1}
 await db.close()

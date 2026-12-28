@@ -1,12 +1,12 @@
 import { ChatBar } from '../components/ChatBar'
-import { tabAuth } from '../utils/chatSession'
+import { chatClient } from '../services/account'
 import { ChatBubble, useChatPeer } from '../components/ChatBubble'
 import { composerKey } from '../utils/chatInteractions'
 import { readPref, soundService } from '../services/audio'
 import { ChatPassword } from '../components/ChatPassword'
 import { chatAuthMessage } from '../utils/chatAuthMessage'
 import { useEffect, useRef, useState } from 'react'
-import { createClient, type SupabaseClient, type User } from '@supabase/supabase-js'
+import { type User } from '@supabase/supabase-js'
 import { ArrowLeft, LogOut, Mail, RefreshCw, Send, Settings } from 'lucide-react'
 import { profileConfig } from '../config/site'
 import { Modal } from '../components/MediaViewer'
@@ -33,14 +33,6 @@ type InboxRow = {
   last_activity_at: string
   unread_count: number
   preview: string | null
-}
-
-let sharedClient: SupabaseClient | undefined
-function chatClient(): SupabaseClient | null {
-  const url = import.meta.env.VITE_SUPABASE_URL
-  const key = import.meta.env.VITE_SUPABASE_ANON_KEY
-  if (!url || !key) return null
-  return sharedClient ??= createClient(url, key, { auth: tabAuth(new URL(url).host) })
 }
 
 export function ChatPage() {
@@ -232,6 +224,10 @@ function ChatSession({ restart }: { restart: () => void }) {
     if (identity.current !== account.id) return
     await ensureProfile(account)
     if (identity.current !== account.id) return
+    if (nextRole === 'admin' && location.hash === '#/chat?next=music') {
+      location.replace('#/music')
+      return
+    }
     if (nextRole === 'admin') await loadInbox()
   }
 

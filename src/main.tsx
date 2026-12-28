@@ -22,6 +22,7 @@ import { HomePage } from './pages/HomePage'
 import { ProjectsPage } from './pages/ProjectsPage'
 import { DetailPage } from './pages/DetailPage'
 import { GalleryPage } from './pages/GalleryPage'
+import { MusicPage } from './pages/MusicPage'
 import { ChatPage } from './pages/ChatPage'
 import type { CatalogMode, MediaItem } from './types'
 import '@fontsource-variable/geist'
@@ -296,7 +297,9 @@ function App() {
               />
             ) : route.page === 'gallery' && showGallery ? (
               <GalleryPage items={activeGallery} categories={galleryCategories} zoom={zoom} />
-            ) : route.page === 'chat' && ENABLE_CHAT ? (
+            ) : route.page === 'music' ? (
+            <MusicPage />
+          ) : route.page === 'chat' && ENABLE_CHAT ? (
               <ChatPage />
             ) : route.page === 'admin-demo' && ENABLE_ADMIN_DEMO && AdminDemoComp ? (
               <AdminDemoComp
@@ -361,7 +364,8 @@ function App() {
             <a href={pageLink('home', route.mode)}>Home</a>
             <a href={pageLink('projects', route.mode)}>Projects</a>
             {showGallery && <a href={pageLink('gallery', route.mode)}>Gallery</a>}
-            {ENABLE_CHAT && <a href={pageLink('chat', route.mode)}>Chat</a>}
+            <a href={pageLink('music', route.mode)}>Music</a>
+              {ENABLE_CHAT && <a href={pageLink('chat', route.mode)}>Chat</a>}
             {ENABLE_ADMIN_DEMO && <a href="#/admin-demo">Admin Demo</a>}
             <button
               type="button"

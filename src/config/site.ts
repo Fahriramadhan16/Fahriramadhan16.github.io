@@ -41,6 +41,7 @@ export const siteConfig = {
     { id: 'home', label: 'Home' },
     { id: 'projects', label: 'Projects' },
     { id: 'gallery', label: 'Gallery' },
+    { id: 'music', label: 'Music' },
   ] as const,
 }
 
