@@ -1,7 +1,7 @@
 import { chatAuthMessage } from '../utils/chatAuthMessage'
 import { useEffect, useRef, useState } from 'react'
 import { createClient, type SupabaseClient, type User } from '@supabase/supabase-js'
-import { ArrowLeft, LogOut, Send, Settings } from 'lucide-react'
+import { ArrowLeft, LogOut, Mail, Send, Settings } from 'lucide-react'
 import { profileConfig } from '../config/site'
 import { Modal } from '../components/MediaViewer'
 import { isChatGmailAddress, isValidChatUsername } from '../utils/chat'
@@ -727,8 +727,14 @@ export function ChatPage() {
             </div>
           ) : authMode === 'verify' ? (
             <form className="chat-auth" onSubmit={(event) => { event.preventDefault(); void runAuth('verify') }}>
-              <p>Masukkan kode 6 digit untuk <strong>{maskedEmail(email)}</strong>.</p>
-              <p className="otp-help" id="otp-help">Cari <strong>Fahri Studio</strong> di Gmail akun ini, termasuk folder Spam. Pilih Bukan spam jika perlu. Gunakan kode terbaru dalam 10 menit.</p>
+              <p>Masukkan kode 6 digit terbaru yang dikirim ke <strong>{maskedEmail(email)}</strong>. Kode berlaku selama 10 menit.</p>
+              <div className="otp-help" id="otp-help" role="note">
+                <Mail size={19} aria-hidden="true" />
+                <div>
+                  <strong className="otp-help-title">Email verifikasi belum terlihat?</strong>
+                  <p>Jika email dari Fahri Studio belum muncul di <strong>Kotak Masuk</strong>, segera periksa folder <strong>Spam</strong> di Gmail.</p>
+                </div>
+              </div>
               <label>
                 Kode verifikasi
                 <input inputMode="numeric" autoComplete="one-time-code" aria-describedby="otp-help" value={otp} onChange={(event) => setOtp(event.target.value.replace(/\D/g, '').slice(0, 6))} />

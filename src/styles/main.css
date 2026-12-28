@@ -2488,7 +2488,27 @@ dialog.wide {
 }
 
 .chat-auth { min-width: 0; overflow-wrap: anywhere; }
-.chat-auth .otp-help { font-size: .9rem; line-height: 1.5; }
+.chat-auth .otp-help {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 10px;
+  padding: 12px;
+  background: var(--surface);
+  background: color-mix(in srgb, var(--accent) 8%, var(--card));
+  border: 1px solid var(--line);
+  border-inline-start: 3px solid var(--accent);
+  border-radius: 10px;
+  color: var(--ink);
+  font-size: .9rem;
+  line-height: 1.5;
+}
+.otp-help svg { margin-top: 2px; color: var(--accent); }
+.otp-help-title {
+  display: block;
+  color: var(--ink);
+  color: color-mix(in srgb, var(--accent) 78%, var(--ink));
+}
+.chat-auth .otp-help p { margin: 4px 0 0; font: inherit; color: inherit; }
 .chat-auth input[autocomplete="one-time-code"] { font-size: 1.15rem; letter-spacing: .2em; }
 @media (max-width: 540px) {
   .chat-auth input { font-size: 16px; min-width: 0; }
