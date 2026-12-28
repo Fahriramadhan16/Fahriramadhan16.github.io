@@ -2,7 +2,7 @@ import { ChatPassword } from '../components/ChatPassword'
 import { chatAuthMessage } from '../utils/chatAuthMessage'
 import { useEffect, useRef, useState } from 'react'
 import { createClient, type SupabaseClient, type User } from '@supabase/supabase-js'
-import { ArrowLeft, LogOut, Mail, Send, Settings } from 'lucide-react'
+import { ArrowLeft, LogOut, Mail, RefreshCw, Send, Settings } from 'lucide-react'
 import { profileConfig } from '../config/site'
 import { Modal } from '../components/MediaViewer'
 import { isChatGmailAddress, isValidChatUsername } from '../utils/chat'
@@ -70,6 +70,9 @@ export function ChatPage() {
     setSending(false)
   }
   const messageLoadRef = useRef(0)
+  const inboxRequest = useRef(0)
+  const [inboxFailed, setInboxFailed] = useState(false)
+  const lastRead = useRef('')
 
   const [cooldown, setCooldown] = useState({ address: '', until: 0 })
   const normalizedAddress = email.trim().toLowerCase()
@@ -128,6 +131,11 @@ export function ChatPage() {
         setRole(null)
         setMessages([])
         setConversationId('')
+        inboxRequest.current++
+        lastRead.current = ''
+        setInboxFailed(false)
+        setMobileThreadOpen(false)
+        setSearch('')
         setInbox([])
         setSelectedInbox(null)
         setDraft('')
@@ -178,7 +186,8 @@ export function ChatPage() {
       setError(/username already|duplicate key/i.test(profileError.message) ? 'Username sudah digunakan. Pilih nama lain.' : 'Periksa nama pengguna dan coba kembali.')
       return
     }
-    if (!data) {
+    // PostgREST can return an empty composite with every field set to null.
+    if (!data?.username) {
       const currentUser = account ?? (await client.auth.getUser()).data.user
       const metadataUsername =
         typeof currentUser?.user_metadata?.chat_username === 'string'
@@ -219,9 +228,26 @@ export function ChatPage() {
 
   async function loadInbox() {
     if (!client) return
+    const sequence = ++inboxRequest.current
     const { data, error: inboxError } = await client.rpc('chat_inbox')
-    if (inboxError) setError('Chat belum bisa dimuat. Periksa koneksi lalu muat ulang halaman.')
-    else setInbox((data ?? []) as InboxRow[])
+    if (sequence !== inboxRequest.current) return
+    setInboxFailed(Boolean(inboxError))
+    if (inboxError) return
+    const rows = (data ?? []) as InboxRow[]
+    setInbox(rows)
+    setSelectedInbox(current => current &&
+      (rows.find(row => row.conversation_id === current.conversation_id) ?? current))
+  }
+
+  async function markSeen(id: string, messageId: string) {
+    if (!client || document.visibilityState !== 'visible' || lastRead.current === messageId) return
+    const { error: failure } = await client.rpc('chat_mark_read', {
+      p_conversation_id: id, p_message_id: messageId,
+    })
+    if (!failure) {
+      lastRead.current = messageId
+      if (role === 'admin') void loadInbox()
+    }
   }
 
   async function selectInbox(row: InboxRow) {
@@ -278,16 +304,24 @@ export function ChatPage() {
         return merged.sort((a, b) => a.created_at.localeCompare(b.created_at))
       })
       if (loaded.length > 0 && document.visibilityState === 'visible') {
-        await client.rpc('chat_mark_read', {
-          p_conversation_id: id,
-          p_message_id: loaded[loaded.length - 1].id,
-        })
+        await markSeen(id, loaded[loaded.length - 1].id)
       }
     }
   }
 
   useEffect(() => {
     if (!client || !user || !role) return
+    let active = true
+    const refresh = () => {
+      if (!active || document.visibilityState !== 'visible' || !navigator.onLine) return
+      if (role === 'admin') void loadInbox()
+      if (conversationId) void loadMessages(conversationId)
+    }
+    // Reconcile missed inserts after mobile suspension or a dropped WebSocket.
+    const timer = window.setInterval(refresh, 15000)
+    window.addEventListener('online', refresh)
+    window.addEventListener('focus', refresh)
+    document.addEventListener('visibilitychange', refresh)
     const channel = client
       .channel(role === 'admin' ? 'chat-admin-realtime' : `chat-thread-${conversationId}`)
       .on(
@@ -301,7 +335,8 @@ export function ChatPage() {
             : {}),
         },
         (payload) => {
-          const incoming = payload.new as ChatMessage
+          if (!active) return
+            const incoming = payload.new as ChatMessage
           const isActiveRoom = Boolean(conversationId) && incoming.conversation_id === conversationId
           if (isActiveRoom) {
             setMessages((current) => {
@@ -319,25 +354,21 @@ export function ChatPage() {
               return merged
             })
             if (document.visibilityState === 'visible') {
-              void client.rpc('chat_mark_read', {
-                p_conversation_id: incoming.conversation_id,
-                p_message_id: incoming.id,
-              })
+              void markSeen(incoming.conversation_id, incoming.id)
             }
           }
           if (role === 'admin') void loadInbox()
         },
       )
       .subscribe((status) => {
-        if (status !== 'SUBSCRIBED') return
-        if (role === 'admin') {
-          void loadInbox()
-          if (conversationId) void loadMessages(conversationId)
-        } else if (conversationId) {
-          void loadMessages(conversationId)
-        }
+        if (status === 'SUBSCRIBED') refresh()
       })
     return () => {
+      active = false
+      window.clearInterval(timer)
+      window.removeEventListener('online', refresh)
+      window.removeEventListener('focus', refresh)
+      document.removeEventListener('visibilitychange', refresh)
       void client.removeChannel(channel)
     }
   }, [client, user, role, conversationId])
@@ -565,7 +596,7 @@ export function ChatPage() {
   useEffect(() => {
     const el = threadRef.current
     if (el) el.scrollTop = el.scrollHeight
-  }, [messages])
+  }, [messages[messages.length - 1]?.id, conversationId])
 
   if (loading) {
     return (
@@ -590,6 +621,9 @@ export function ChatPage() {
               <div className="chat-inbox-title">
                 <strong>Inbox</strong>
                 <span className="chat-admin-chip">Admin</span>
+                <button type="button" className="circle" aria-label="Muat ulang inbox" title="Muat ulang inbox" onClick={() => void loadInbox()}>
+                  <RefreshCw size={18} />
+                </button>
                 <button type="button" className="circle" aria-label="Ganti sandi admin" title="Ganti sandi" onClick={() => setPasswordPanel('change')}>
                   <Settings size={18} />
                 </button>
@@ -630,12 +664,20 @@ export function ChatPage() {
                       {row.unread_count > 0 && <b className="chat-unread">{row.unread_count}</b>}
                     </button>
                   ))}
-                {inbox.length === 0 && <p className="chat-empty">No conversations yet</p>}
+                {inboxFailed && <p role="alert" className="chat-empty">Inbox belum dapat diperbarui. Periksa koneksi lalu tekan Muat ulang inbox.</p>}
+                {!inboxFailed && inbox.length === 0 && <p className="chat-empty">No conversations yet</p>}
               </div>
             </aside>
             <div className="chat-thread-shell admin-thread">
               <header className="chat-thread-header">
-                <button type="button" className="circle chat-mobile-back" aria-label="Back to inbox" onClick={() => setMobileThreadOpen(false)}>
+                <button type="button" className="circle chat-mobile-back" aria-label="Back to inbox" onClick={() => {
+                    messageLoadRef.current++
+                    setMobileThreadOpen(false)
+                    setConversationId('')
+                    setSelectedInbox(null)
+                    setMessages([])
+                    void loadInbox()
+                  }}>
                   <ArrowLeft size={18} />
                 </button>
                 <div className="chat-avatar">
