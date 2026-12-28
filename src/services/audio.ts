@@ -164,6 +164,16 @@ export class SoundService {
     this.volume = clampVolume(Number.isFinite(storedVol) ? storedVol : siteConfig.sound.defaultVolume)
   }
 
+  // Called from a direct user gesture so browsers can resume Web Audio.
+  async armChatBell(): Promise<boolean> {
+    if (typeof AudioContext === 'undefined') return false
+    try {
+      const ctx = (this.context ??= new AudioContext())
+      if (ctx.state !== 'running') await ctx.resume()
+      return ctx.state === 'running'
+    } catch { return false }
+  }
+
   getState(): SoundState {
     return { enabled: this.enabled, volume: this.volume }
   }

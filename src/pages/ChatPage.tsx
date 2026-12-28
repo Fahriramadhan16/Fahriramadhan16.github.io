@@ -1,6 +1,8 @@
+import { ChatBar } from '../components/ChatBar'
+import { tabAuth } from '../utils/chatSession'
 import { ChatBubble, useChatPeer } from '../components/ChatBubble'
 import { composerKey } from '../utils/chatInteractions'
-import { soundService } from '../services/audio'
+import { readPref, soundService } from '../services/audio'
 import { ChatPassword } from '../components/ChatPassword'
 import { chatAuthMessage } from '../utils/chatAuthMessage'
 import { useEffect, useRef, useState } from 'react'
@@ -33,14 +35,21 @@ type InboxRow = {
   preview: string | null
 }
 
+let sharedClient: SupabaseClient | undefined
 function chatClient(): SupabaseClient | null {
   const url = import.meta.env.VITE_SUPABASE_URL
   const key = import.meta.env.VITE_SUPABASE_ANON_KEY
   if (!url || !key) return null
-  return createClient(url, key, { auth: { persistSession: true, autoRefreshToken: true } })
+  return sharedClient ??= createClient(url, key, { auth: tabAuth(new URL(url).host) })
 }
 
 export function ChatPage() {
+  const [generation, reset] = useState(0)
+  return <ChatSession key={generation} restart={() => reset(n => n + 1)} />
+}
+
+function ChatSession({ restart }: { restart: () => void }) {
+  const identity = useRef<string | null>(null)
   const [client] = useState(chatClient)
   const [user, setUser] = useState<User | null>(null)
   const [role, setRole] = useState<'visitor' | 'admin' | null>(null)
@@ -64,6 +73,9 @@ export function ChatPage() {
   const [profileOpen, setProfileOpen] = useState(false)
   const peer = useChatPeer(client, conversationId, user?.id)
   const [handle, setHandle] = useState('')
+  const [muted, setMuted] = useState(() => readPref('chatMuted', 'off') === 'on')
+  const muteRef = useRef(muted)
+  const [arrival, setArrival] = useState(0)
   const recentBell = useRef(0)
   const inboxTimes = useRef<Map<string, number> | null>(null)
   const roomTimes = useRef(new Map<string, number>())
@@ -74,7 +86,8 @@ export function ChatPage() {
     const now = Date.now()
     if (now - recentBell.current < 1100) return
     recentBell.current = now
-    soundService.play('chatBell')
+    setArrival(now)
+    if (!muteRef.current) soundService.play('chatBell')
   }
   const [mobileThreadOpen, setMobileThreadOpen] = useState(false)
   const [search, setSearch] = useState('')
@@ -131,17 +144,28 @@ export function ChatPage() {
       return
     }
     let active = true
-    void client.auth.getSession().then(async ({ data }) => {
-      if (!active) return
-      setUser(data.session?.user ?? null)
-      setLoading(false)
-      if (!data.session?.user) setAuthOpen(true)
-      else await loadAccount(data.session.user)
-    })
+    let init: number | undefined
     const { data } = client.auth.onAuthStateChange((_event, session) => {
       if (!active) return
-      setUser(session?.user ?? null)
-      if (!session?.user) {
+      const account = session?.user ?? null
+      if (identity.current && account && identity.current !== account.id) {
+        identity.current = null
+        setRole(null)
+        restart()
+        return
+      }
+      const changed = identity.current !== account?.id
+      identity.current = account?.id ?? null
+      setUser(account)
+      setLoading(false)
+      if (account && changed) {
+        // Do not issue another auth operation while the SDK holds its event lock.
+        init = window.setTimeout(() => {
+          if (active && identity.current === account.id) void loadAccount(account)
+        }, 0)
+      }
+      if (!account) {
+        window.clearTimeout(init)
         setPasswordPanel(null)
         setProfileOpen(false)
         resetPendingSend(); messageLoadRef.current += 1
@@ -153,6 +177,7 @@ export function ChatPage() {
         setInboxFailed(false)
         setMobileThreadOpen(false)
         setSearch('')
+        setArrival(0)
         setHandle('')
         inboxTimes.current = null
         roomTimes.current.clear()
@@ -166,14 +191,21 @@ export function ChatPage() {
     })
     return () => {
       active = false
+      window.clearTimeout(init)
+      identity.current = null
+      inboxRequest.current++
+      messageLoadRef.current++
+      roomVersion.current++
       data.subscription.unsubscribe()
     }
   }, [client])
 
-  async function loadAccount(account?: User) {
+  async function loadAccount(account: User) {
     if (!client) return
     const { data, error: roleError } = await client.rpc('chat_my_role')
+    if (identity.current !== account.id) return
     if (roleError) {
+      setAuthOpen(true)
       setError('Chat belum bisa dimuat. Periksa koneksi lalu muat ulang halaman.')
       return
     }
@@ -197,7 +229,9 @@ export function ChatPage() {
     if (nextRole === 'visitor') {
       await openVisitorConversation()
     }
+    if (identity.current !== account.id) return
     await ensureProfile(account)
+    if (identity.current !== account.id) return
     if (nextRole === 'admin') await loadInbox()
   }
 
@@ -263,7 +297,7 @@ export function ChatPage() {
     if (sequence !== inboxRequest.current) return
     setInboxFailed(Boolean(inboxError))
     if (inboxError) return
-    const rows = (data ?? []) as InboxRow[]
+    const rows = ((data ?? []) as InboxRow[]).filter(row => row.visitor_id !== identity.current)
     // Reconcile the unread list when the WebSocket missed an insert.
     const previous = inboxTimes.current
     inboxTimes.current = new Map(rows.map(row => [row.conversation_id, Date.parse(row.last_activity_at)]))
@@ -491,7 +525,7 @@ export function ChatPage() {
       setPassword('')
       setConfirmPassword('')
       setOtp('')
-      await loadAccount(data.user)
+      setAuthOpen(false)
     } else {
       switchAuth('signin')
       setNotice('Silakan masuk kembali dengan Gmail dan sandi Chat.')
@@ -557,7 +591,7 @@ export function ChatPage() {
       setPassword('')
       setConfirmPassword('')
       setOtp('')
-      await loadAccount(data.user)
+      setAuthOpen(false)
     } else {
       switchAuth('signin')
       setNotice('Silakan masuk kembali dengan Gmail dan sandi Chat.')
@@ -601,6 +635,15 @@ export function ChatPage() {
     setError('')
     const version = roomVersion.current
     setSending(true)
+    const { data: current, error: authError } = await client.auth.getSession()
+    if (version !== roomVersion.current) return
+    if (authError || !user || user.id !== current.session?.user.id || user.id !== identity.current ||
+        (role === 'admin' && (!selectedInbox || selectedInbox.visitor_id === user.id ||
+          selectedInbox.conversation_id !== conversationId))) {
+      setSending(false)
+      setError('Sesi atau percakapan berubah. Buka kembali Chat sebelum mengirim.')
+      return
+    }
     const body = draft.trim()
     const clientMessageId = crypto.randomUUID()
     setDraft('')
@@ -643,7 +686,7 @@ export function ChatPage() {
     setInbox([])
     setSelectedInbox(null)
     setDraft('')
-    if (client) await client.auth.signOut()
+    if (client) await client.auth.signOut({ scope: 'local' })
   }
 
   async function passwordSaved(address: string) {
@@ -682,6 +725,8 @@ export function ChatPage() {
 
   return (
     <section className="chat-page" aria-label="Chat">
+      {user && role && <ChatBar handle={handle} admin={role === 'admin'} arrival={arrival} muted={muted}
+        onMute={next => { muteRef.current = next; setMuted(next) }} />}
       {!client ? (
         <div className="chat-unconfigured" role="note">
           <strong>Chat belum dikonfigurasi</strong>
@@ -695,6 +740,9 @@ export function ChatPage() {
               <div className="chat-inbox-title">
                 <div className="chat-identity"><strong>Inbox</strong><small>{handle}</small></div>
                 <span className="chat-admin-chip">Admin</span>
+                <button type="button" className="circle chat-mobile-logout" aria-label="Keluar dari akun admin" onClick={() => void logout()}>
+                  <LogOut size={18} />
+                </button>
                 <button type="button" className="circle" aria-label="Muat ulang inbox" title="Muat ulang inbox" onClick={() => void loadInbox()}>
                   <RefreshCw size={18} />
                 </button>
@@ -792,7 +840,7 @@ export function ChatPage() {
               <div className="chat-avatar">{peer?.peer_username?.slice(0, 1).toUpperCase() || 'FR'}</div>
               <div className="chat-peer">
                 <strong>{peer?.peer_username || profileConfig.name}</strong>
-                <span><b className="owner-dot" /> Pemilik{handle && ' · Anda: ' + handle}</span>
+                <span><b className="owner-dot" /> Pemilik</span>
               </div>
               <button type="button" className="circle" aria-label="Pengaturan akun" onClick={() => { setUsername(handle || username); setProfileOpen(true) }}>
                 <Settings size={18} />

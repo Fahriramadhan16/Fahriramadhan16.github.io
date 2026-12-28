@@ -2576,3 +2576,47 @@ dialog.wide {
 @media (pointer: coarse) {
   .chat-stamp button { width: 44px; height: 44px; }
 }
+
+.chat-account {
+  display:flex;
+  align-items:center;
+  gap: 7px;
+  padding: 8px 12px;
+  min-height: 62px;
+  background: var(--surface);
+}
+.chat-account > div { min-width:0; flex:1; }
+.chat-account strong, .chat-account small { display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.chat-account small { color:var(--muted); font-size: .73rem; }
+.chat-account strong { font-size:.93rem; }
+.chat-account button, .chat-hint {
+  display:flex;
+  gap: 5px;
+  align-items:center;
+  min-height: 44px;
+  border-radius: 12px;
+  padding: 6px 10px;
+  font-size: .8rem;
+  background:var(--card);
+  color:var(--ink);
+  border:1px solid var(--border);
+  cursor:pointer;
+}
+.chat-account button[aria-pressed=true] { color:var(--accent); }
+.chat-hint { margin: 0 auto 8px; }
+.chat-page > .chat-thread-shell .chat-thread-header {
+  grid-template-columns: auto minmax(0,1fr) auto auto;
+}
+.chat-thread-shell .chat-peer { overflow:hidden; }
+@media (max-width: 768px) {
+  .chat-account { padding-inline: 8px; gap: 4px; }
+  .chat-account button { padding-inline: 7px; }
+  .chat-page > .chat-thread-shell, .chat-page > .chat-admin-shell,
+  .chat-admin-shell .admin-thread { height: calc(100dvh - 118px); min-height: 270px; }
+  .chat-page .chat-inbox-list { max-height: calc(100dvh - 260px); }
+}
+
+.chat-inbox-title .chat-mobile-logout { display:none; }
+@media (max-width: 768px) {
+  .chat-inbox-title .chat-mobile-logout { display:inline-grid; place-items:center; }
+}
